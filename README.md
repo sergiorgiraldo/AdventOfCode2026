@@ -54,7 +54,7 @@ set to 0.0.0 on VERSION file and on pyproject.toml file
 
 ### iteration
 
-set to 0000
+get rid of git hook, not nice for AOC
 
 ### changelog.md
 
