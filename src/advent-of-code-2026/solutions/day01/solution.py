@@ -9,15 +9,15 @@ from ..base.advent import *
 class Solution(InputAsLinesSolution):
     _year = 2026
     _day = 1
-    
+
     _is_debugging = False
 
     def GetThreeCommons(self, input):
-        most_common = [int(num) for num, _ in  Counter(input).most_common(3)]
+        most_common = [int(num) for num, _ in Counter(input).most_common(3)]
         return most_common[0] * most_common[1] * most_common[2]
-    
+
     def GetThreeRares(self, input):
-        most_common = [int(num) for num, _ in  Counter(input).most_common()[:-4:-1]]
+        most_common = [int(num) for num, _ in Counter(input).most_common()[:-4:-1]]
         return most_common[0] * most_common[1] * most_common[2]
 
     def pt1(self, input):
@@ -33,7 +33,7 @@ class Solution(InputAsLinesSolution):
         res = self.GetThreeRares(input)
 
         return res
-        
+
     def part_1(self):
         start_time = time.time()
 
@@ -52,9 +52,10 @@ class Solution(InputAsLinesSolution):
 
         self.solve("2", res, (end_time - start_time))
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     solution = Solution()
 
     solution.part_1()
-    
+
     solution.part_2()
