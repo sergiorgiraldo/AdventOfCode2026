@@ -4,8 +4,6 @@ import time
 from collections import Counter
 
 from ..base.advent import *
-
-
 class Solution(InputAsLinesSolution):
     _year = 2026
     _day = 1
@@ -17,8 +15,8 @@ class Solution(InputAsLinesSolution):
         return most_common[0] * most_common[1] * most_common[2]
 
     def GetThreeRares(self, input):
-        most_common = [int(num) for num, _ in Counter(input).most_common()[:-4:-1]]
-        return most_common[0] * most_common[1] * most_common[2]
+        most_rare = [int(num) for num, _ in Counter(input).most_common()[:-4:-1]]
+        return most_rare[0] * most_rare[1] * most_rare[2]
 
     def pt1(self, input):
         self.debug(input)
