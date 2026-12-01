@@ -1,1 +1,21 @@
 # Changelog
+
+## 1.0.0 (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* day 1 completed.
+* day 1 completed.
+* day 1 completed.
+
+### Features
+
+* day 1 completed. ([026f777](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/026f77741f6a73ca88b9ac3c3cf67a321eeb2871))
+* day 1 completed. ([28772a7](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/28772a7aa7eed3bcaa109b883e2f9a1412e6dd2d))
+* day 1 completed. ([fd14bb1](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/fd14bb1ceb53410ae9344d45de046c9c19954d96))
+* initial commit ([2359cc1](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/2359cc186ea360b2e3f1ee4455fff7d1a4098249))
+* second iteration for setup ([46ccccc](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/46ccccc7bed295d5a580312f16464192be192661))
+* third iteration for setup ([fc55d46](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/fc55d4629164cdf276b70f8765e47c0818b82ec2))
+
+## Changelog
