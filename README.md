@@ -20,11 +20,15 @@ The puzzels are copyright and they cannot be distributed outside of AOC. I keep 
 
 ## setup
 
-When advent begins, get the session cookie from the page and update these:
+- When advent begins, get the session cookie from the page and update these:
 
-- `./.env`
-- aoc_session in gh action secret
-- aocd token in `~/.config/aocd/token`
+  - `./.env`
+  - aoc_session in gh action secret
+  - aocd token in `~/.config/aocd/token`
+
+- Make sure to have main and develop branches
+
+- Protect main branch on github
 
 ## virtual env
 
@@ -46,7 +50,7 @@ setup a virtual env and install components (`curl -LsSf https://astral.sh/uv/ins
 
 ### version
 
-set to 0.0.0
+set to 0.0.0 on VERSION file and on pyproject.toml file
 
 ### iteration
 
@@ -62,7 +66,7 @@ remove links from `viewer/index.html`
 
 ## running a day
 
-`cd` to root folder
+`cd` to root folder *preferred way*
 
 use the `run.sh` command (see below)
 

@@ -32,9 +32,12 @@ class BaseSolution(ABC):
             data = cls.read_input()
 
             if block:
-                cls.input = data.split("\n\n")
+                cls.input = [
+                    [int(d) for d in line.splitlines()] if to_int else line.splitlines()
+                    for line in data.split("\n\n")
+                ]
             elif to_int:
-                cls.input = [int(d) for d in data.splitlines()]
+                cls.input = [int(line) for line in data.splitlines()]
             else:
                 cls.input = data.splitlines()
         else:
