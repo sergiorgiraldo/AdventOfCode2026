@@ -2,7 +2,6 @@
 
 ## 1.0.0 (2026-12-01)
 
-
 ### ⚠ BREAKING CHANGES
 
 * day 1 completed.

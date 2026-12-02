@@ -27,14 +27,19 @@ class BaseSolution(ABC):
         separator=",",
         to_int=False,
     ):
+
         if lines:
-            if to_int:
-                lines = cls.read_input().splitlines()
-                cls.input = [int(d) for d in lines]
+            data = cls.read_input()
+
             if block:
-                cls.input = cls.read_input().split("\n\n")
+                cls.input = [
+                    [int(d) for d in line.splitlines()] if to_int else line.splitlines()
+                    for line in data.split("\n\n")
+                ]
+            elif to_int:
+                cls.input = [int(line) for line in data.splitlines()]
             else:
-                cls.input = cls.read_input().splitlines()
+                cls.input = data.splitlines()
         else:
             if csv:
                 lines = cls.read_input().splitlines()
