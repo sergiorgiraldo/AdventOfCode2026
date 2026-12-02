@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0](https://github.com/sergiorgiraldo/AdventOfCode2026/compare/v1.0.0...v2.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* day 2 completed.
+
+### Features
+
+* day 2 completed. ([5bc717e](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/5bc717e9bf50d3281ae1a7dbe29966bc0f8f2b32))
+
+
+### Bug Fixes
+
+* bumpversion changed from semver to plain bash ([14db5a7](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/14db5a7248f3e6fdd4d60dc34eccee27ea9da26c))
+* to_int was called in the wrong order ([457a708](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/457a708f5eed0713f30d65cba93537b0ea329f9d))
+
 ## 1.0.0 (2026-12-01)
 
 ### ⚠ BREAKING CHANGES
