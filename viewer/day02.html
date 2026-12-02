@@ -1,0 +1,117 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Day</button>
+<button onclick="navigateTo('next')">Next Day</button>
+</div>
+<h1>Day 02</h1>
+<pre>
+<span># puzzle prompt: https://adventofcode.com/2026/day/2</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.advent import *</span>
+<span>from itertools import pairwise</span>
+<span>from collections import Counter</span>
+<span></span>
+<span>class Solution(InputAsStringSolution):</span>
+<span>    _year = 2026</span>
+<span>    _day = 2</span>
+<span>    </span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    WAYPOINTS = "roygbv"</span>
+<span></span>
+<span>    def GetDistance(self, curr, next):</span>
+<span>        steps = len(self.WAYPOINTS)</span>
+<span></span>
+<span>        return steps - (self.WAYPOINTS.index(curr) - self.WAYPOINTS.index(next)) % steps</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        start = "r"</span>
+<span></span>
+<span>        return sum(</span>
+<span>                self.GetDistance(curr, next)</span>
+<span>                for curr, next in pairwise(start + input))</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        counts = Counter(input)</span>
+<span>        curr = "r"</span>
+<span>        res = 0</span>
+<span></span>
+<span>        while counts:</span>
+<span>            if counts[curr]:</span>
+<span>                res += 6 * counts.pop(curr)</span>
+<span>                continue</span>
+<span></span>
+<span>            optimal = max(</span>
+<span>                (color for color in self.WAYPOINTS if counts[color]),</span>
+<span>                key=lambda next: self.GetDistance(curr, next)</span>
+<span>            )</span>
+<span></span>
+<span>            res += self.GetDistance(curr, optimal)</span>
+<span>            counts[optimal] -= 1</span>
+<span>            curr = optimal</span>
+<span></span>
+<span>            if not counts[optimal]:</span>
+<span>                del counts[optimal]</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>if __name__ == '__main__':</span>
+<span>    solution = Solution()</span>
+<span></span>
+<span>    solution.part_1()</span>
+<span>    </span>
+<span>    solution.part_2()</span>
+</pre>

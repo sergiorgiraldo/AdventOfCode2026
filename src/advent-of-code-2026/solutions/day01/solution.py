@@ -4,6 +4,8 @@ import time
 from collections import Counter
 
 from ..base.advent import *
+
+
 class Solution(InputAsLinesSolution):
     _year = 2026
     _day = 1
