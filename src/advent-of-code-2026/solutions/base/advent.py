@@ -1,11 +1,9 @@
-import inspect
 from abc import ABC, abstractmethod
 from pathlib import Path
 from pprint import pprint
 from typing import final
 
 from aocd import submit
-
 
 class AoCException(Exception):
     pass

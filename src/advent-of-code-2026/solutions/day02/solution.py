@@ -14,11 +14,10 @@ class Solution(InputAsStringSolution):
     _is_debugging = False
 
     WAYPOINTS = "roygbv"
+    STEPS = 6
 
     def GetDistance(self, curr, next):
-        steps = len(self.WAYPOINTS)
-
-        return steps - (self.WAYPOINTS.index(curr) - self.WAYPOINTS.index(next)) % steps
+        return self.STEPS - (self.WAYPOINTS.index(curr) - self.WAYPOINTS.index(next)) % self.STEPS
 
     def pt1(self, input):
         self.debug(input)
@@ -36,11 +35,14 @@ class Solution(InputAsStringSolution):
         curr = "r"
         res = 0
 
+        # at every point, use whichever color makes the robot travel the farthest from its current color.
+        # since the colors cycle on 6, once I am on a given color, i consume all of them and multiply count by 6
         while counts:
             if counts[curr]:
-                res += 6 * counts.pop(curr)
+                res += self.STEPS * counts.pop(curr)
                 continue
 
+            #for each remaining color, finds the one with max distance from current color    
             optimal = max(
                 (color for color in self.WAYPOINTS if counts[color]),
                 key=lambda next: self.GetDistance(curr, next),

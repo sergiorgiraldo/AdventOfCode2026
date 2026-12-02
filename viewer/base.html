@@ -28,7 +28,7 @@ span{
 }
 </style>
 <div id="navigation">
-<button onclick="document.location.href='index.html'">Home</button>
+<button onclick="document.location.href='index.html'" type="button">Home</button>
 </div>
 <h1>advent.py</h1>
 <pre>
@@ -38,7 +38,6 @@ span{
     <span>from typing import final</span>
     <span></span>
     <span>from aocd import submit</span>
-    <span></span>
     <span></span>
     <span>class AoCException(Exception):</span>
     <span>    pass</span>
@@ -60,12 +59,19 @@ span{
     <span>        separator=",",</span>
     <span>        to_int=False,</span>
     <span>    ):</span>
+    <span></span>
     <span>        if lines:</span>
-    <span>            if to_int:</span>
-    <span>                lines = cls.read_input().splitlines()</span>
-    <span>                cls.input = [int(d) for d in lines]</span>
+    <span>            data = cls.read_input()</span>
+    <span></span>
+    <span>            if block:</span>
+    <span>                cls.input = [</span>
+    <span>                    [int(d) for d in line.splitlines()] if to_int else line.splitlines()</span>
+    <span>                    for line in data.split("\n\n")</span>
+    <span>                ]</span>
+    <span>            elif to_int:</span>
+    <span>                cls.input = [int(line) for line in data.splitlines()]</span>
     <span>            else:</span>
-    <span>                cls.input = cls.read_input().splitlines()</span>
+    <span>                cls.input = data.splitlines()</span>
     <span>        else:</span>
     <span>            if csv:</span>
     <span>                lines = cls.read_input().splitlines()</span>
@@ -124,8 +130,9 @@ span{
     <span>        """</span>
     <span>        handles locating, reading, and parsing input files</span>
     <span>        """</span>
+    <span></span>
     <span>        input_file = Path(</span>
-    <span>            Path(__file__).parent.parent.parent,</span>
+    <span>            Path(str(Path(__file__).parent.parent) + "/day" + str(self._day).zfill(2)),</span>
     <span>            "input.txt",</span>
     <span>        )</span>
     <span>        if not input_file.exists():</span>
@@ -144,7 +151,7 @@ span{
     <span>    @final</span>
     <span>    def save(self, part, res, tm):</span>
     <span>        answer_path = Path(</span>
-    <span>            Path(__file__).parent.parent.parent,</span>
+    <span>            Path(str(Path(__file__).parent.parent) + "/day" + str(self._day).zfill(2)),</span>
     <span>            f"ans{part}.txt",</span>
     <span>        )</span>
     <span></span>
@@ -184,7 +191,7 @@ span{
     <span></span>
     <span># Concrete Solutions</span>
     <span>class InputAsStringSolution(BaseSolution):</span>
-    <span>    def __init__(self):</span>
+    <span>    def __init__(self, to_int=False):</span>
     <span>        super().__init__(</span>
     <span>            lines=False,</span>
     <span>            csv=False,</span>
@@ -192,7 +199,7 @@ span{
     <span>            int_csvline=False,</span>
     <span>            block=False,</span>
     <span>            separator=",",</span>
-    <span>            to_int=False,</span>
+    <span>            to_int=to_int,</span>
     <span>        )</span>
     <span></span>
     <span>    def dummy(self):</span>
@@ -200,13 +207,13 @@ span{
     <span></span>
     <span></span>
     <span>class InputAsLinesSolution(BaseSolution):</span>
-    <span>    def __init__(self, to_int=False):</span>
+    <span>    def __init__(self, to_int=False, block=False):</span>
     <span>        super().__init__(</span>
-    <span>            lines=True, </span>
-    <span>            csv=False, </span>
-    <span>            two_dimensional=False, </span>
-    <span>            int_csvline=False, </span>
-    <span>            block=False,</span>
+    <span>            lines=True,</span>
+    <span>            csv=False,</span>
+    <span>            two_dimensional=False,</span>
+    <span>            int_csvline=False,</span>
+    <span>            block=block,</span>
     <span>            separator=",",</span>
     <span>            to_int=to_int,</span>
     <span>        )</span>
@@ -250,10 +257,10 @@ span{
     <span>class InputAs2DSolution(BaseSolution):</span>
     <span>    def __init__(self):</span>
     <span>        super().__init__(</span>
-    <span>            lines=False, </span>
-    <span>            csv=False, </span>
-    <span>            two_dimensional=True, </span>
-    <span>            int_csvline=False, </span>
+    <span>            lines=False,</span>
+    <span>            csv=False,</span>
+    <span>            two_dimensional=True,</span>
+    <span>            int_csvline=False,</span>
     <span>            block=False,</span>
     <span>            separator=",",</span>
     <span>            to_int=False,</span>
@@ -266,10 +273,10 @@ span{
     <span>class InputAsBlockSolution(BaseSolution):</span>
     <span>    def __init__(self):</span>
     <span>        super().__init__(</span>
-    <span>            lines=False, </span>
-    <span>            csv=False, </span>
-    <span>            two_dimensional=False, </span>
-    <span>            int_csvline=False, </span>
+    <span>            lines=False,</span>
+    <span>            csv=False,</span>
+    <span>            two_dimensional=False,</span>
+    <span>            int_csvline=False,</span>
     <span>            block=True,</span>
     <span>            separator=",",</span>
     <span>            to_int=False,</span>
