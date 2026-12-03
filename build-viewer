@@ -20,8 +20,8 @@ def do(which):
 
     index_fullpath = os.path.join("viewer", "index.html")
     contents_index = Path(index_fullpath).read_text()
-    link_day = "<a href='" + f"day{day}.html" + "'>" + \
-        f"Day {day}" + "</a><br />" + "\n" + "<!--NEXT-->"
+    link_day = "<a href=\"" + f"day{day}.html" + "\">" + \
+        f"Day {day}" + "</a><br>" + "\n" + "<!--NEXT-->"
     contents_index = contents_index.replace("<!--NEXT-->", link_day)
     Path(index_fullpath).write_text(contents_index)
 

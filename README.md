@@ -42,6 +42,10 @@ setup a virtual env and install components (`curl -LsSf https://astral.sh/uv/ins
 
 - copy .github folder from prev year and change the year
 
+### gh pages
+
+- go to repo settings and enable gh pages pointing to main branch
+
 ### git crypt
 
 - `git-crypt init` (`brew install git-crypt`, if needed)

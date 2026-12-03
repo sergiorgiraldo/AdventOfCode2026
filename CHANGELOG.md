@@ -2,7 +2,6 @@
 
 ## [2.0.0](https://github.com/sergiorgiraldo/AdventOfCode2026/compare/v1.0.0...v2.0.0) (2026-12-02)
 
-
 ### ⚠ BREAKING CHANGES
 
 * day 2 completed.
@@ -10,7 +9,6 @@
 ### Features
 
 * day 2 completed. ([5bc717e](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/5bc717e9bf50d3281ae1a7dbe29966bc0f8f2b32))
-
 
 ### Bug Fixes
 
