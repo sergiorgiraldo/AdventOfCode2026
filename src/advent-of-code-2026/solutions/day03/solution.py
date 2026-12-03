@@ -13,10 +13,38 @@ class Solution(InputAsLinesSolution):
     _is_debugging = False
 
     def Parse(self, input):
-        return [[c == "#" for c in line] for line in input]
+        return [[char  == "#" for char in line] for line in input]
 
-    # we need to find the corners of squares, since they are grid-aligned, i can rely on (x,y) and the offset
-    # notice the offset are equal because it is a square
+    def FindSquares(self, input, allow_rotation):
+        grid = self.Parse(input)
+        height = len(grid)
+        width = len(grid[0])
+
+        res = 0
+
+        for y in range(height - 1):
+            for x in range(width - 1):
+
+                max_size = min(
+                    width - x - 1,
+                    height - y - 1
+                )
+
+                for size in range(1, max_size + 1):
+                    rotations = range(size) if allow_rotation else (0,)
+
+                    for rotation in rotations:
+                        res += (
+                            grid[y][x + rotation]               and
+                            grid[y + rotation][x + size]        and
+                            grid[y + size][x + size - rotation] and
+                            grid[y + size - rotation][x]
+                        )
+
+        return res
+    
+    # we need to find the corners of squares, since they are grid-aligned, i can rely on (x,y) and the offsets
+    # notice the offsets are equal because it is a square
     #               offset
     #          <__________>
     #
@@ -27,29 +55,8 @@ class Solution(InputAsLinesSolution):
     #          #__________#
     #          D          C
     #     (x,y+offset)    (x+offset,y+offset)
-
     def pt1(self, input):
-        self.debug(input)
-
-        grid = self.Parse(input)
-
-        res = 0
-
-        for y in range(len(grid) - 1):
-            for x in range(len(grid[y]) - 1):
-                if not grid[y][x]:
-                    continue
-
-                for offset in count(1):
-                    try:
-                        res += (
-                            grid[y][x + offset]
-                            and grid[y + offset][x + offset]
-                            and grid[y + offset][x]
-                        )
-                    except IndexError:
-                        break
-        return res
+        return self.FindSquares(input, False)
 
     # now we can rotate squares. like part1, i dont need 4 points, i can find the square calculating 2 offsets, one for the size (s), other for
     # the rotation (r).
@@ -74,7 +81,7 @@ class Solution(InputAsLinesSolution):
     #     C
     # (x+s-r,y+s)
 
-    # after rotation it would be like this
+    # a simpler visualization in the bounding box
 
     # (x,y)                         (x+s,y)
     #   +_____________________________+
@@ -97,26 +104,7 @@ class Solution(InputAsLinesSolution):
     # s must be greater than 0 (it is the size of the square) and less than size of the grid
     # r must between 0 (no rotation) and s -1 (it is not s because we would land in the same initial corner)
     def pt2(self, input):
-        self.debug(input)
-
-        grid = self.Parse(input)
-
-        res = 0
-
-        for y in range(len(grid) - 1):
-            for x in range(len(grid[y]) - 1):
-                for size in count(1):
-                    try:
-                        for rotation in range(size):
-                            res += (
-                                grid[y][x + rotation]
-                                and grid[y + rotation][x + size]
-                                and grid[y + size][x + size - rotation]
-                                and grid[y + size - rotation][x]
-                            )
-                    except IndexError:
-                        break
-        return res
+        return self.FindSquares(input, True)
 
     def part_1(self):
         start_time = time.time()

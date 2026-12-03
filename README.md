@@ -70,28 +70,16 @@ remove links from `viewer/index.html`
 
 ## running a day
 
-`cd` to root folder *preferred way*
+`cd` to root folder 
 
 use the `run.sh` command (see below)
 
-OR
-
-`cd` to the day
-
-`python -m tests --verbose` && `python -m solution`
-
-to make easier, I have this rule for [`ondir`](https://github.com/alecthomas/ondir)
-
-> .ondirrc
-
-```ondir
-enter ~/source/AdventOfCode2026/(.*)
-    alias pt="python -m tests --verbose"
-    alias pr="python -m solution"
-
-leave ~/source/AdventOfCode2026/(.*)
-    unalias pt
-    unalias pr
+```bash
+cd ~/AdventOfCode
+./start       #create the day folder
+./run.sh 3 t  #tests day 3 
+./run.sh 3 s  #solution day 3
+./deploy.sh 3 #deploy day 3 
 ```
 
 ## Commands
