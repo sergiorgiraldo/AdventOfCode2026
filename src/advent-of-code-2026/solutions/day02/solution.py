@@ -17,7 +17,10 @@ class Solution(InputAsStringSolution):
     STEPS = 6
 
     def GetDistance(self, curr, next):
-        return self.STEPS - (self.WAYPOINTS.index(curr) - self.WAYPOINTS.index(next)) % self.STEPS
+        return (
+            self.STEPS
+            - (self.WAYPOINTS.index(curr) - self.WAYPOINTS.index(next)) % self.STEPS
+        )
 
     def pt1(self, input):
         self.debug(input)
@@ -42,7 +45,7 @@ class Solution(InputAsStringSolution):
                 res += self.STEPS * counts.pop(curr)
                 continue
 
-            #for each remaining color, finds the one with max distance from current color    
+            # for each remaining color, finds the one with max distance from current color
             optimal = max(
                 (color for color in self.WAYPOINTS if counts[color]),
                 key=lambda next: self.GetDistance(curr, next),

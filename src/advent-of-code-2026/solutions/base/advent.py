@@ -5,6 +5,7 @@ from typing import final
 
 from aocd import submit
 
+
 class AoCException(Exception):
     pass
 
