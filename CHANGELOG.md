@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/sergiorgiraldo/AdventOfCode2026/compare/v2.0.0...v3.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* day 3 completed.
+
+### Features
+
+* day 3 completed. ([fd86d56](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/fd86d5682257625c2b4a29e582507552be6963ca))
+
 ## [2.0.0](https://github.com/sergiorgiraldo/AdventOfCode2026/compare/v1.0.0...v2.0.0) (2026-12-02)
 
 ### ⚠ BREAKING CHANGES
