@@ -1,82 +1,47 @@
 # puzzle prompt: https://adventofcode.com/2026/day/4
 
-import itertools
 import time
-from collections import defaultdict
-from functools import reduce
-from operator import or_
 
 from ..base.advent import *
-
-
 class Solution(InputAsLinesSolution):
     _year = 2026
     _day = 4
 
     _is_debugging = False
-    COLORS = "roygbv"
 
-    def IsValid(self, instructions, barcode):
-        return all(
-            color == "?" or color == i
-            for i, color in zip(itertools.cycle(instructions), barcode)
-        )
+    # validate a candidate instruction length by checking whether every known color 
+    # is compatible with its corresponding repeating position, i.e., every barcode position sharing the same 
+    # remainder must have the same known color
+    def GetMinimumInstructions(self, barcode):
+        for length in range(1, len(barcode) + 1):
+            instructions = {}
 
-    def GetSequences(self, barcode, length):
-        candidates = [self.COLORS if b == "?" else b for b in barcode[:length]]
-        for candidate in itertools.product(*candidates):
-            if self.IsValid(candidate, barcode):
-                return True
+            for position, color in enumerate(barcode):
+                if color == "?":
+                    continue
 
-        return False
+                repeating_position = position % length
 
-    # brute force is good enough
-    def GetBarcodes(self, input):
-        res = 0
+                if repeating_position in instructions:
+                    if instructions[repeating_position] != color:
+                        break
+                else:
+                    instructions[repeating_position] = color
 
-        for barcode in input:
-            for length in range(1, len(barcode) + 1):
-                if self.GetSequences(barcode, length):
-                    res += length
-                    break
-
-        return res
-
-    def GetSingleBarcode(self, input):
-        res = 0
-
-        full_barcode = "".join(input)
-
-        # build the required positions in the barcode (all non-?)
-        color_counts = defaultdict(list)
-        for count, color in enumerate(full_barcode):
-            if color != "?":
-                color_counts[color].append(count)
-
-        for length in range(1, len(full_barcode) + 1):
-            # if all the modulos are distinct from each other, it's a possible barcode
-            color_patterns = [
-                {count % length for count in counts} for counts in color_counts.values()
-            ]
-
-            if all(
-                not pat1 & pat2
-                for pat1, pat2 in itertools.combinations(color_patterns, 2)
-            ):
-                res = length
-                break
-
-        return res
+            else:
+                return length
 
     def pt1(self, input):
         self.debug(input)
 
-        return self.GetBarcodes(input)
+        return sum(self.GetMinimumInstructions(barcode) for barcode in input)
 
     def pt2(self, input):
         self.debug(input)
 
-        return self.GetSingleBarcode(input)
+        full_barcode = "".join(input)
+
+        return self.GetMinimumInstructions(full_barcode)
 
     def part_1(self):
         start_time = time.time()
