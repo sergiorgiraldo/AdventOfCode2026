@@ -1,0 +1,132 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Day</button>
+<button onclick="navigateTo('next')">Next Day</button>
+</div>
+<h1>Day 04</h1>
+<pre>
+<span># puzzle prompt: https://adventofcode.com/2026/day/4</span>
+<span></span>
+<span>import time</span>
+<span>import itertools</span>
+<span>from collections import defaultdict</span>
+<span>from functools import reduce</span>
+<span>from operator import or_</span>
+<span></span>
+<span>from ..base.advent import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2026</span>
+<span>    _day = 4</span>
+<span>    </span>
+<span>    _is_debugging = False</span>
+<span>    COLORS = "roygbv"</span>
+<span></span>
+<span>    def IsValid(self, instructions, barcode):</span>
+<span>        return all(color == "?" or color == i for i, color in zip(itertools.cycle(instructions), barcode))</span>
+<span></span>
+<span>    def GetSequences(self, barcode, length):</span>
+<span>        candidates = [self.COLORS if b == '?' else b for b in barcode[:length]]</span>
+<span>        for candidate in itertools.product(*candidates):</span>
+<span>            if self.IsValid(candidate, barcode):</span>
+<span>                return True</span>
+<span>            </span>
+<span>        return False</span>
+<span></span>
+<span>    #brute force is good enough</span>
+<span>    def GetBarcodes(self, input):</span>
+<span>        res = 0</span>
+<span></span>
+<span>        for barcode in input:</span>
+<span>            for length in range(1, len(barcode) + 1):</span>
+<span>                if self.GetSequences(barcode, length):</span>
+<span>                    res += length</span>
+<span>                    break</span>
+<span></span>
+<span>        return res            </span>
+<span></span>
+<span>    def GetSingleBarcode(self, input):</span>
+<span>        res = 0</span>
+<span>        </span>
+<span>        full_barcode = "".join(input)  </span>
+<span></span>
+<span>        # build the required positions in the barcode (all non-?)</span>
+<span>        color_counts = defaultdict(list)</span>
+<span>        for count, color in enumerate(full_barcode):</span>
+<span>            if color != '?':</span>
+<span>                color_counts[color].append(count)</span>
+<span></span>
+<span>        for length in range(1, len(full_barcode) + 1):</span>
+<span>            # if all the modulos are distinct from each other, it's a possible barcode</span>
+<span>            color_patterns = [{count % length for count in counts} for counts in color_counts.values()]</span>
+<span></span>
+<span>            if all(not pat1 & pat2 for pat1, pat2 in itertools.combinations(color_patterns, 2)):</span>
+<span>                res = length</span>
+<span>                break</span>
+<span></span>
+<span>        return res        </span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetBarcodes(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetSingleBarcode(input)</span>
+<span>        </span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>if __name__ == '__main__':</span>
+<span>    solution = Solution()</span>
+<span></span>
+<span>    solution.part_1()</span>
+<span>    </span>
+<span>    solution.part_2()</span>
+</pre>

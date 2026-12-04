@@ -70,7 +70,7 @@ remove links from `viewer/index.html`
 
 ## running a day
 
-`cd` to root folder 
+`cd` to root folder
 
 use the `run.sh` command (see below)
 

@@ -13,7 +13,7 @@ class Solution(InputAsLinesSolution):
     _is_debugging = False
 
     def Parse(self, input):
-        return [[char  == "#" for char in line] for line in input]
+        return [[char == "#" for char in line] for line in input]
 
     def FindSquares(self, input, allow_rotation):
         grid = self.Parse(input)
@@ -25,24 +25,21 @@ class Solution(InputAsLinesSolution):
         for y in range(height - 1):
             for x in range(width - 1):
 
-                max_size = min(
-                    width - x - 1,
-                    height - y - 1
-                )
+                max_size = min(width - x - 1, height - y - 1)
 
                 for size in range(1, max_size + 1):
                     rotations = range(size) if allow_rotation else (0,)
 
                     for rotation in rotations:
                         res += (
-                            grid[y][x + rotation]               and
-                            grid[y + rotation][x + size]        and
-                            grid[y + size][x + size - rotation] and
-                            grid[y + size - rotation][x]
+                            grid[y][x + rotation]
+                            and grid[y + rotation][x + size]
+                            and grid[y + size][x + size - rotation]
+                            and grid[y + size - rotation][x]
                         )
 
         return res
-    
+
     # we need to find the corners of squares, since they are grid-aligned, i can rely on (x,y) and the offsets
     # notice the offsets are equal because it is a square
     #               offset
