@@ -3,14 +3,16 @@
 import time
 
 from ..base.advent import *
+
+
 class Solution(InputAsLinesSolution):
     _year = 2026
     _day = 4
 
     _is_debugging = False
 
-    # validate a candidate instruction length by checking whether every known color 
-    # is compatible with its corresponding repeating position, i.e., every barcode position sharing the same 
+    # validate a candidate instruction length by checking whether every known color
+    # is compatible with its corresponding repeating position, i.e., every barcode position sharing the same
     # remainder must have the same known color
     def GetMinimumInstructions(self, barcode):
         for length in range(1, len(barcode) + 1):

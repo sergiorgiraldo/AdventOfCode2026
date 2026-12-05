@@ -1,0 +1,148 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Day</button>
+<button onclick="navigateTo('next')">Next Day</button>
+</div>
+<h1>Day 05</h1>
+<pre>
+<span># puzzle prompt: https://adventofcode.com/2026/day/5</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.advent import *</span>
+<span></span>
+<span>class Solution(InputAsStringSolution):</span>
+<span>    _year = 2026</span>
+<span>    _day = 5</span>
+<span>    </span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        return [button.strip("[]") for button in input.split()]</span>
+<span></span>
+<span>    def Press(self, button):</span>
+<span>        if button == "oct":</span>
+<span>            return lambda display: int(format(display, "o"))</span>
+<span></span>
+<span>        if button == "bksp":</span>
+<span>            return lambda display: display // 10</span>
+<span></span>
+<span>        if button.startswith("*"):</span>
+<span>            return lambda display: display * int(button[1:])</span>
+<span></span>
+<span>        if button.startswith("/"):</span>
+<span>            return lambda display: display // int(button[1:])</span>
+<span></span>
+<span>        if "->" in button:</span>
+<span>            a, b = button.split("->")</span>
+<span>            return lambda display: int(str(display).replace(a, b))</span>
+<span></span>
+<span>        return lambda display: int(str(display) + button)</span>
+<span></span>
+<span>    #plain BFS</span>
+<span>    #suppose [2] [3] [*2]</span>
+<span>    #start with 0, apply each button and get </span>
+<span>    #[2]  -> 2 then apply the 3 buttons again: [2]->22,[3]->23,[*2]->4 ...</span>
+<span>    #[3]  -> 3 then apply the 3 buttons again: [2]->32,[3]->33,[*2]->6 ...</span>
+<span>    #[*2] -> 0 ...</span>
+<span>    #the magic of BFS, you dont need to permutate all buttons</span>
+<span>    #in the example above I already tested [2][3] and [3][2], respectively 23 and 32</span>
+<span>    def OperateMicrowaveWisely(self, input):</span>
+<span>        buttons = [self.Press(button) for button in self.Parse(input)]</span>
+<span></span>
+<span>        found = {0}</span>
+<span>        pivot = {0}</span>
+<span></span>
+<span>        for _ in range(3):</span>
+<span>            pivot = {</span>
+<span>                button(value)</span>
+<span>                for value in pivot</span>
+<span>                for button in buttons</span>
+<span>            } - found</span>
+<span></span>
+<span>            found.update(pivot)</span>
+<span></span>
+<span>        return sum(found)</span>
+<span></span>
+<span>    def OperateMicrowaveWildly(self, input):</span>
+<span>        buttons = [self.Press(button) for button in self.Parse(input)]</span>
+<span></span>
+<span>        found = {0}</span>
+<span>        pivot = {0}</span>
+<span></span>
+<span>        while pivot:</span>
+<span>            pivot = {</span>
+<span>                result</span>
+<span>                for value in pivot</span>
+<span>                for button in buttons</span>
+<span>                if (result := button(value)) <= 9999</span>
+<span>            } - found</span>
+<span></span>
+<span>            found.update(pivot)</span>
+<span></span>
+<span>        return sum(found)</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.OperateMicrowaveWisely(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.OperateMicrowaveWildly(input)</span>
+<span>        </span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>if __name__ == '__main__':</span>
+<span>    solution = Solution()</span>
+<span></span>
+<span>    solution.part_1()</span>
+<span>    </span>
+<span>    solution.part_2()</span>
+</pre>
