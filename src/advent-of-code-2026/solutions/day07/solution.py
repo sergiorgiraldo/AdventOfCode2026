@@ -55,7 +55,7 @@ class Solution(InputAsLinesSolution):
     # eventually lead to locations with known absolute coordinates.
     #
     # Part 2 is different: X must be inferred from equations that may
-    # need to be solved backwards or combined with other equations.
+    # need to be solved backwards or combined with other equations. (see sample.txt)
     # e.g
     # A is at 100,200
     # A is +10,+20 from X

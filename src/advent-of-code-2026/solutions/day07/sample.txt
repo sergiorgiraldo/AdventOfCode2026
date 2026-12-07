@@ -1,0 +1,113 @@
+A is at 10606,13707,
+B is +17,-161 from A,
+C is -91,+60 from D,
+E is at 10379,13888,
+G is +0,-0 from H,
+SHOVEL is between F and C,
+F is at 9960,13817,
+D is between E and B
+---
+xa = 10606
+ya = 13707
+xb = xa + 17
+yb = ya - 161
+xc = xd - 91
+yc = yd + 60
+xe = 10379
+ye = 13888
+xg = xh
+yg = yh
+xf = 9960
+yf = 13817
+xshovel = (xf + xc) / 2 
+yshovel = (yf + yc) / 2
+xd = (xe + xb) / 2
+yd = (ye + yb) / 2
+---
+xa = 10606
+ya = 13707
+xb = xa + 17
+yb = ya - 161
+xe = 10379
+ye = 13888
+xg = xh
+yg = yh
+xf = 9960
+yf = 13817
+xd = (xe + xb) / 2
+yd = (ye + yb) / 2
+xc = xd - 91
+yc = yd + 60
+xshovel = (xf + xc) / 2 
+yshovel = (yf + yc) / 2
+--
+xa = 10606
+ya = 13707
+xb = 10623
+yb = 13546
+xe = 10379
+ye = 13888
+xg = xh
+yg = yh
+xf = 9960
+yf = 13817
+xd = (10379 + xb) / 2
+yd = (13888 + yb) / 2
+xc = xd - 91
+yc = yd + 60
+xshovel = (xf + xc) / 2 
+yshovel = (yf + yc) / 2
+--
+xa = 10606
+ya = 13707
+xb = 10623
+yb = 13546
+xe = 10379
+ye = 13888
+xg = xh
+yg = yh
+xf = 9960
+yf = 13817
+xd = 10501
+yd = 13717
+xc = xd - 91
+yc = yd + 60
+xshovel = (xf + xc) / 2 
+yshovel = (yf + yc) / 2
+--
+xa = 10606
+ya = 13707
+xb = 10623
+yb = 13546
+xe = 10379
+ye = 13888
+xg = xh
+yg = yh
+xf = 9960
+yf = 13817
+xd = 10501
+yd = 13717
+xc = 10410
+yc = 13777
+xshovel = (xf + xc) / 2 
+yshovel = (yf + yc) / 2
+--
+xa = 10606
+ya = 13707
+xb = 10623
+yb = 13546
+xe = 10379
+ye = 13888
+xg = xh
+yg = yh
+xf = 9960
+yf = 13817
+xd = 10501
+yd = 13717
+xc = 10410
+yc = 13777
+xshovel = 10185
+yshovel = 13797
+---
+with X from the input, I cant do this, it only appears on the right side:
+    BH is between X and QDFJQ
