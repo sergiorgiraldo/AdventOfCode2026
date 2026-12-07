@@ -82,7 +82,7 @@ class Solution(InputAsLinesSolution):
         # Corner lights have exactly two connections.
         corners = [light_id for light_id in graph if len(graph[light_id]) == 2]
 
-        # Use the actual puzzle anchors, unit test has different values
+        # Use the actual puzzle anchors and target, unit test has different values
         if anchors is None:
             anchors = {1: (47, 30), 2: (29, 59), 3: (56, 35)}
         if target is None:
@@ -148,9 +148,10 @@ class Solution(InputAsLinesSolution):
 
         return self.FindCenter(input)
 
-    def pt2(self, input, anchor_positions=None, target_light=2026):
+    def pt2(self, input, anchors = None, target = None):
         self.debug(input)
-        return self.FindOrientation(input, anchor_positions, target_light)
+        
+        return self.FindOrientation(input, anchors, target)
 
     def part_1(self):
         start_time = time.time()
