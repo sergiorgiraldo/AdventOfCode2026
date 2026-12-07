@@ -1,0 +1,138 @@
+# puzzle prompt: https://adventofcode.com/2026/day/7
+
+import functools
+import re
+import time
+
+import z3
+
+from ..base.advent import *
+
+
+class Solution(InputAsLinesSolution):
+    _year = 2026
+    _day = 7
+
+    _is_debugging = False
+
+    # straightforward using regexes and storing as complex numbers
+    def Parse(self, input):
+        rules = []
+        for line in input:
+            if match := re.fullmatch(r"(\w+) is at (-?\d+),(-?\d+)", line):
+                rules.append((match[1], "at", int(match[2]) + int(match[3]) * 1j))
+            elif match := re.fullmatch(
+                r"(\w+) is ([+-]\d+),([+-]\d+) from (\w+)", line
+            ):
+                rules.append(
+                    (match[1], "from", (int(match[2]) + int(match[3]) * 1j, match[4]))
+                )
+            elif match := re.fullmatch(r"(\w+) is between (\w+) and (\w+)", line):
+                rules.append((match[1], "between", (match[2], match[3])))
+        return rules
+
+    # using the cache trick used in prev years, we are going to revisit a lot of the positions
+    def FindShovel(self, input):
+        rules = {
+            name: (instruction, coords)
+            for name, instruction, coords in self.Parse(input)
+        }
+
+        @functools.cache
+        def position(name: str):
+            instruction, coords = rules[name]
+
+            if instruction == "at":
+                return coords
+            elif instruction == "from":
+                return position(coords[1]) + coords[0]
+            elif instruction == "between":
+                return (position(coords[0]) + position(coords[1])) / 2
+
+        return f"{position("SHOVEL").real:g},{position("SHOVEL").imag:g}"
+
+    # ofc I tried to just change SHOVEL by X but it couldnt find X :(
+    # Part 1 can be solved recursively because SHOVEL's dependencies
+    # eventually lead to locations with known absolute coordinates.
+    #
+    # Part 2 is different: X must be inferred from equations that may
+    # need to be solved backwards or combined with other equations.
+    # e.g
+    # A is at 100,200
+    # A is +10,+20 from X
+    # this is A = X + (10,20) so X = A - (10,20) but my FindShovel only does the first and I cannot know when to reverse the equation
+    #
+    # also some locations also have multiple instructions, which the dictionary-based approach would overwrite
+    # e.g. QHHJ is at 14286,15893
+    #      QHHJ is between GHPN and WGCP
+    #
+    # with Z3 every location is a pair of unknown coordinates baked into equations
+    def FindX(self, input):
+
+        solver = z3.Solver()
+
+        result = lambda S: z3.Reals(f"{S}_x {S}_y")
+
+        # for z3 match is better than regex
+        for instruction in input:
+            match instruction.split():
+                case [a, "is", "at", xy]:
+                    solver.add(*(p == int(v) for p, v in zip(result(a), xy.split(","))))
+                case [a, "is", d, "from", b]:
+                    solver.add(
+                        *(
+                            p == q + int(v)
+                            for p, q, v in zip(result(a), result(b), d.split(","))
+                        )
+                    )
+                case [a, "is", "between", b, "and", c]:
+                    solver.add(
+                        *(
+                            2 * p == q + r
+                            for p, q, r in zip(result(a), result(b), result(c))
+                        )
+                    )
+                case _:
+                    assert False
+
+        assert solver.check() == z3.sat
+
+        model = solver.model()
+
+        return ",".join(model[value].as_string() for value in result("X"))
+
+    def pt1(self, input):
+        self.debug(input)
+
+        return self.FindShovel(input)
+
+    def pt2(self, input):
+        self.debug(input)
+
+        return self.FindX(input)
+
+    def part_1(self):
+        start_time = time.time()
+
+        res = self.pt1(self.input)
+
+        end_time = time.time()
+
+        self.solve("1", res, (end_time - start_time))
+
+    def part_2(self):
+        start_time = time.time()
+
+        res = self.pt2(self.input)
+
+        end_time = time.time()
+
+        self.solve("2", res, (end_time - start_time))
+
+
+if __name__ == "__main__":
+    solution = Solution()
+
+    solution.part_1()
+
+    solution.part_2()
