@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0](https://github.com/sergiorgiraldo/AdventOfCode2026/compare/v6.0.0...v7.0.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* day 7 completed.
+
+### Features
+
+* day 7 completed. ([17187da](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/17187da7e296745a702a821184ddbea9781420fc))
+
 ## [6.0.0](https://github.com/sergiorgiraldo/AdventOfCode2026/compare/v5.0.0...v6.0.0) (2026-12-06)
 
 ### ⚠ BREAKING CHANGES
