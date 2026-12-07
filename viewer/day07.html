@@ -1,0 +1,155 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Day</button>
+<button onclick="navigateTo('next')">Next Day</button>
+</div>
+<h1>Day 07</h1>
+<pre>
+<span># puzzle prompt: https://adventofcode.com/2026/day/7</span>
+<span></span>
+<span>import time</span>
+<span>import re</span>
+<span>import functools</span>
+<span>import z3</span>
+<span></span>
+<span>from ..base.advent import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2026</span>
+<span>    _day = 7</span>
+<span>    </span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    #straightforward using regexes and storing as complex numbers</span>
+<span>    def Parse(self, input):</span>
+<span>        rules = []</span>
+<span>        for line in input:</span>
+<span>            if match := re.fullmatch(r"(\w+) is at (-?\d+),(-?\d+)", line):</span>
+<span>                rules.append((match[1], "at", int(match[2]) + int(match[3]) * 1j))</span>
+<span>            elif match := re.fullmatch(r"(\w+) is ([+-]\d+),([+-]\d+) from (\w+)", line):</span>
+<span>                rules.append((match[1], "from", (int(match[2]) + int(match[3]) * 1j, match[4])))</span>
+<span>            elif match := re.fullmatch(r"(\w+) is between (\w+) and (\w+)", line):</span>
+<span>                rules.append((match[1], "between", (match[2], match[3])))</span>
+<span>        return rules</span>
+<span></span>
+<span>    #using the cache trick used in prev years, we are going to revisit a lot of the positions</span>
+<span>    def FindShovel(self, input):</span>
+<span>        rules = {name: (instruction, coords) for name, instruction, coords in self.Parse(input)}</span>
+<span></span>
+<span>        @functools.cache</span>
+<span>        def position(name: str):</span>
+<span>            instruction, coords = rules[name]</span>
+<span></span>
+<span>            if instruction == "at":</span>
+<span>                return coords</span>
+<span>            elif instruction == "from":</span>
+<span>                return position(coords[1]) + coords[0]</span>
+<span>            elif instruction == "between":</span>
+<span>                return (position(coords[0]) + position(coords[1])) / 2</span>
+<span></span>
+<span>        return f"{position("SHOVEL").real:g},{position("SHOVEL").imag:g}"</span>
+<span></span>
+<span>    # ofc I tried to just change SHOVEL by X but it couldnt find X :(</span>
+<span>    # Part 1 can be solved recursively because SHOVEL's dependencies</span>
+<span>    # eventually lead to locations with known absolute coordinates.</span>
+<span>    #</span>
+<span>    # Part 2 is different: X must be inferred from equations that may</span>
+<span>    # need to be solved backwards or combined with other equations.</span>
+<span>    # e.g</span>
+<span>    # A is at 100,200</span>
+<span>    # A is +10,+20 from X</span>
+<span>    # this is A = X + (10,20) so X = A - (10,20) but my FindShovel only does the first and I cannot know when to reverse the equation</span>
+<span>    #</span>
+<span>    # also some locations also have multiple instructions, which the dictionary-based approach would overwrite </span>
+<span>    # e.g. QHHJ is at 14286,15893</span>
+<span>    #      QHHJ is between GHPN and WGCP</span>
+<span>    #</span>
+<span>    # with Z3 every location is a pair of unknown coordinates baked into equations</span>
+<span>    def FindX(self, input):</span>
+<span>        </span>
+<span>        solver = z3.Solver()</span>
+<span>        </span>
+<span>        result = lambda S: z3.Reals(f"{S}_x {S}_y")</span>
+<span></span>
+<span>        #for z3 match is better than regex</span>
+<span>        for instruction in input:</span>
+<span>            match instruction.split():</span>
+<span>                case [a, "is", "at", xy]:</span>
+<span>                    solver.add(*(p == int(v) for p, v in zip(result(a), xy.split(","))))</span>
+<span>                case [a, "is", d, "from", b]:</span>
+<span>                    solver.add(*(p == q + int(v) for p, q, v in zip(result(a), result(b), d.split(","))))</span>
+<span>                case [a, "is", "between", b, "and", c]:</span>
+<span>                    solver.add(*(2 * p == q + r for p, q, r in zip(result(a), result(b), result(c))))</span>
+<span>                case _:</span>
+<span>                    assert False</span>
+<span></span>
+<span>        assert solver.check() == z3.sat</span>
+<span></span>
+<span>        model = solver.model()</span>
+<span></span>
+<span>        return ",".join(model[value].as_string() for value in result("X"))</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindShovel(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindX(input)</span>
+<span>        </span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>if __name__ == '__main__':</span>
+<span>    solution = Solution()</span>
+<span></span>
+<span>    solution.part_1()</span>
+<span>    </span>
+<span>    solution.part_2()</span>
+</pre>

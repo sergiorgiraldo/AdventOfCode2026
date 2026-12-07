@@ -2,7 +2,6 @@
 
 ## [6.0.0](https://github.com/sergiorgiraldo/AdventOfCode2026/compare/v5.0.0...v6.0.0) (2026-12-06)
 
-
 ### ⚠ BREAKING CHANGES
 
 * day 6 completed.
