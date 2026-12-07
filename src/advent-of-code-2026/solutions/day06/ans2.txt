@@ -1,2 +1,2 @@
 27,45
-3 msecs
+2 msecs

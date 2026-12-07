@@ -65,7 +65,7 @@ class Solution(InputAsLinesSolution):
 
         return distances
 
-    def FindOrientation(self, puzzle_input):
+    def FindOrientation(self, puzzle_input, anchors, target):
         graph = defaultdict(set)
 
         # Build an undirected graph of connected lights.
@@ -82,13 +82,11 @@ class Solution(InputAsLinesSolution):
         # Corner lights have exactly two connections.
         corners = [light_id for light_id in graph if len(graph[light_id]) == 2]
 
-        # magic numbers  from the puzzle.
-        anchor_positions = {
-            1: (47, 30),
-            2: (29, 59),
-            3: (56, 35),
-        }
-        target_light = 2026
+        # Use the actual puzzle anchors, unit test has different values
+        if anchors is None:
+            anchors = {1: (47, 30), 2: (29, 59), 3: (56, 35)}
+        if target is None:
+            target = 2026
 
         # Choose two adjacent corners to establish local coordinates.
         first_corner = corners[0]
@@ -127,20 +125,19 @@ class Solution(InputAsLinesSolution):
             # Use light 1 to calculate the translation offset.
             anchor_x, anchor_y = transform(*local_coordinates[1])
 
-            offset_x = anchor_positions[1][0] - anchor_x
-            offset_y = anchor_positions[1][1] - anchor_y
+            offset_x = anchors[1][0] - anchor_x
+            offset_y = anchors[1][1] - anchor_y
 
             # Verify that all three anchor lights match.
             if all(
                 (
                     transform(*local_coordinates[light_id])[0] + offset_x,
                     transform(*local_coordinates[light_id])[1] + offset_y,
-                )
-                == expected_position
-                for light_id, expected_position in anchor_positions.items()
+                ) == expected_position
+                for light_id, expected_position in anchors.items()
             ):
                 # Apply the matching orientation to light 2026.
-                target_x, target_y = transform(*local_coordinates[target_light])
+                target_x, target_y = transform(*local_coordinates[target])
 
                 return f"{target_x + offset_x},{target_y + offset_y}"
 
@@ -151,10 +148,9 @@ class Solution(InputAsLinesSolution):
 
         return self.FindCenter(input)
 
-    def pt2(self, input):
+    def pt2(self, input, anchor_positions=None, target_light=2026):
         self.debug(input)
-
-        return self.FindOrientation(self.input)
+        return self.FindOrientation(input, anchor_positions, target_light)
 
     def part_1(self):
         start_time = time.time()
