@@ -33,6 +33,9 @@ class Solution(InputAsLinesSolution):
         return password[start : start + length]
 
     """ 
+    In the first pass, the length increases 1; the second, increases by 3 (1+2); the third, increases by 6 (1+2+3)
+    and so on, this is the trinagular number:1,3,6,10,15, ....
+
     The total number of appended characters after n steps is the triangular number:
 
         T(n) = n(n+1)/2
@@ -49,9 +52,7 @@ class Solution(InputAsLinesSolution):
 
         (n(n + 1))/2 >= p
 
-    If n is large (it is!), we can approximate n(n + 1) ~ n^n
-
-    so
+    If n is large (it is!), we can approximate n(n + 1) ~ n^n, so:
     n^n / 2 ~ p
     n^n ~ 2p
     n ~ sqrt(2p)
@@ -60,7 +61,6 @@ class Solution(InputAsLinesSolution):
 
     Then at step n, characters from positions [n, 2n-1] are copied in reverse order.
     """
-
     def GetHardPassword(self, input):
         seed, start, length = self.Parse(input)
         length_seed = len(seed)
