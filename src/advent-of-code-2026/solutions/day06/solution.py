@@ -3,13 +3,9 @@
 import time
 from collections import defaultdict, deque
 from math import isqrt
-
-import matplotlib.pyplot as plt
 import networkx as nx
 
 from ..base.advent import *
-
-
 class Solution(InputAsLinesSolution):
     _year = 2026
     _day = 6
