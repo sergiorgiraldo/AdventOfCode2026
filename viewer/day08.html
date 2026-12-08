@@ -1,0 +1,157 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Day</button>
+<button onclick="navigateTo('next')">Next Day</button>
+</div>
+<h1>Day 08</h1>
+<pre>
+<span># puzzle prompt: https://adventofcode.com/2026/day/8</span>
+<span></span>
+<span>import time</span>
+<span>from math import floor, isqrt</span>
+<span>from ..base.advent import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2026</span>
+<span>    _day = 8</span>
+<span>    </span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        seed = input[0].split(': ')[1].strip()</span>
+<span>        start = int(input[1].split(': ')[1]) </span>
+<span>        length = int(input[2].split(': ')[1])</span>
+<span></span>
+<span>        return seed, start, length</span>
+<span></span>
+<span>    #brute-force works well here</span>
+<span>    def GetEasyPassword(self, input):</span>
+<span>        seed, start, length = self.Parse(input)</span>
+<span>        start -= 1 #python uses 0-based indexing :)</span>
+<span>        password = seed</span>
+<span>        offset = 1</span>
+<span></span>
+<span>        while len(password) < start + length:</span>
+<span>            password += password[offset - 1:2 * offset - 1][::-1]</span>
+<span>            offset += 1</span>
+<span></span>
+<span>        return password[start:start + length]</span>
+<span></span>
+<span>    """ </span>
+<span>    The total number of appended characters after n steps is the triangular number:</span>
+<span></span>
+<span>        T(n) = n(n+1)/2</span>
+<span></span>
+<span>    For a target position i and seed length L, calculate its relative position beyond the seed:</span>
+<span></span>
+<span>        p = i - L</span>
+<span></span>
+<span>    The step that generated this character is the smallest integer n satisfying:</span>
+<span></span>
+<span>        T(n) >= p</span>
+<span></span>
+<span>    This gives the quadratic inequality gives:</span>
+<span></span>
+<span>        (n(n + 1))/2 >= p</span>
+<span></span>
+<span>    If n is large (it is!), we can approximate n(n + 1) ~ n^n</span>
+<span></span>
+<span>    so</span>
+<span>    n^n / 2 ~ p</span>
+<span>    n^n ~ 2p</span>
+<span>    n ~ sqrt(2p)</span>
+<span></span>
+<span>    I subtract 0.5 and 1 just to be conservative and I do the loop in findPattern, as I am using an approximation</span>
+<span></span>
+<span>    Then at step n, characters from positions [n, 2n-1] are copied in reverse order.</span>
+<span>    """</span>
+<span>    def GetHardPassword(self, input):</span>
+<span>        seed, start, length = self.Parse(input)</span>
+<span>        length_seed = len(seed)</span>
+<span>        start += 100_000_000_000_000</span>
+<span></span>
+<span>        password = ""</span>
+<span></span>
+<span>        for i in range(start, start + length):</span>
+<span>            j = i</span>
+<span>            while j > length_seed:</span>
+<span>                j = self.FindPattern(j, length_seed)</span>
+<span>            password += seed[j-1]</span>
+<span></span>
+<span>        return password</span>
+<span></span>
+<span>    def FindPattern(self, i, length_seed):</span>
+<span>        offset = i - length_seed</span>
+<span>        n = floor(isqrt(offset * 2) - 0.5) - 1 </span>
+<span></span>
+<span>        while n * (n+1) // 2 < offset:</span>
+<span>            n += 1</span>
+<span></span>
+<span>        triangle_number = n * (n+1) // 2</span>
+<span></span>
+<span>        return n + (triangle_number - offset)</span>
+<span>        </span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetEasyPassword(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span>        </span>
+<span>        return self.GetHardPassword(input)</span>
+<span>        </span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>if __name__ == '__main__':</span>
+<span>    solution = Solution()</span>
+<span></span>
+<span>    solution.part_1()</span>
+<span>    </span>
+<span>    solution.part_2()</span>
+</pre>

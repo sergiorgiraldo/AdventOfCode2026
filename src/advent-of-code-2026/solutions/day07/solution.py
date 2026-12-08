@@ -17,30 +17,32 @@ class Solution(InputAsLinesSolution):
 
     # straightforward using regexes and storing as complex numbers
     def Parse(self, input):
-        rules = []
+        locations = []
+
         for line in input:
             if match := re.fullmatch(r"(\w+) is at (-?\d+),(-?\d+)", line):
-                rules.append((match[1], "at", int(match[2]) + int(match[3]) * 1j))
+                locations.append((match[1], "at", int(match[2]) + int(match[3]) * 1j))
             elif match := re.fullmatch(
                 r"(\w+) is ([+-]\d+),([+-]\d+) from (\w+)", line
             ):
-                rules.append(
+                locations.append(
                     (match[1], "from", (int(match[2]) + int(match[3]) * 1j, match[4]))
                 )
             elif match := re.fullmatch(r"(\w+) is between (\w+) and (\w+)", line):
-                rules.append((match[1], "between", (match[2], match[3])))
-        return rules
+                locations.append((match[1], "between", (match[2], match[3])))
+
+        return locations
 
     # using the cache trick used in prev years, we are going to revisit a lot of the positions
     def FindShovel(self, input):
-        rules = {
+        instructions = {
             name: (instruction, coords)
             for name, instruction, coords in self.Parse(input)
         }
 
         @functools.cache
         def position(name: str):
-            instruction, coords = rules[name]
+            instruction, coords = instructions[name]
 
             if instruction == "at":
                 return coords
@@ -56,7 +58,7 @@ class Solution(InputAsLinesSolution):
     # eventually lead to locations with known absolute coordinates.
     #
     # Part 2 is different: X must be inferred from equations that may
-    # need to be solved backwards or combined with other equations.
+    # need to be solved backwards or combined with other equations. (see sample.txt)
     # e.g
     # A is at 100,200
     # A is +10,+20 from X
@@ -66,9 +68,8 @@ class Solution(InputAsLinesSolution):
     # e.g. QHHJ is at 14286,15893
     #      QHHJ is between GHPN and WGCP
     #
-    # with Z3 every location is a pair of unknown coordinates baked into equations
-    def FindX(self, input):
-
+    # with Z3 every location is a set of unknown coordinates baked into equations
+    def FindBarrel(self, input):
         solver = z3.Solver()
 
         result = lambda S: z3.Reals(f"{S}_x {S}_y")
@@ -76,20 +77,26 @@ class Solution(InputAsLinesSolution):
         # for z3 match is better than regex
         for instruction in input:
             match instruction.split():
-                case [a, "is", "at", xy]:
-                    solver.add(*(p == int(v) for p, v in zip(result(a), xy.split(","))))
-                case [a, "is", d, "from", b]:
+                case [pos, "is", "at", coords]:
+                    solver.add(
+                        *(p == int(q) for p, q in zip(result(pos), coords.split(",")))
+                    )
+                case [pos, "is", offset, "from", other_pos]:
                     solver.add(
                         *(
-                            p == q + int(v)
-                            for p, q, v in zip(result(a), result(b), d.split(","))
+                            p == q + int(r)
+                            for p, q, r in zip(
+                                result(pos), result(other_pos), offset.split(",")
+                            )
                         )
                     )
-                case [a, "is", "between", b, "and", c]:
+                case [pos, "is", "between", other_pos1, "and", other_pos2]:
                     solver.add(
                         *(
-                            2 * p == q + r
-                            for p, q, r in zip(result(a), result(b), result(c))
+                            p == (q + r) / 2
+                            for p, q, r in zip(
+                                result(pos), result(other_pos1), result(other_pos2)
+                            )
                         )
                     )
                 case _:
@@ -109,7 +116,7 @@ class Solution(InputAsLinesSolution):
     def pt2(self, input):
         self.debug(input)
 
-        return self.FindX(input)
+        return self.FindBarrel(input)
 
     def part_1(self):
         start_time = time.time()
