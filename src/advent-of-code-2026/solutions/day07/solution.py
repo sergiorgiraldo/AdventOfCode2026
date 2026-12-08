@@ -3,9 +3,12 @@
 import functools
 import re
 import time
+
 import z3
 
 from ..base.advent import *
+
+
 class Solution(InputAsLinesSolution):
     _year = 2026
     _day = 7
@@ -15,7 +18,7 @@ class Solution(InputAsLinesSolution):
     # straightforward using regexes and storing as complex numbers
     def Parse(self, input):
         locations = []
-        
+
         for line in input:
             if match := re.fullmatch(r"(\w+) is at (-?\d+),(-?\d+)", line):
                 locations.append((match[1], "at", int(match[2]) + int(match[3]) * 1j))
@@ -27,7 +30,7 @@ class Solution(InputAsLinesSolution):
                 )
             elif match := re.fullmatch(r"(\w+) is between (\w+) and (\w+)", line):
                 locations.append((match[1], "between", (match[2], match[3])))
-        
+
         return locations
 
     # using the cache trick used in prev years, we are going to revisit a lot of the positions
@@ -76,23 +79,24 @@ class Solution(InputAsLinesSolution):
             match instruction.split():
                 case [pos, "is", "at", coords]:
                     solver.add(
-                        *(
-                            p == int(q) 
-                            for p, q in zip(result(pos), coords.split(","))
-                        )
+                        *(p == int(q) for p, q in zip(result(pos), coords.split(",")))
                     )
                 case [pos, "is", offset, "from", other_pos]:
                     solver.add(
                         *(
                             p == q + int(r)
-                            for p, q, r in zip(result(pos), result(other_pos), offset.split(","))
+                            for p, q, r in zip(
+                                result(pos), result(other_pos), offset.split(",")
+                            )
                         )
                     )
                 case [pos, "is", "between", other_pos1, "and", other_pos2]:
                     solver.add(
                         *(
                             p == (q + r) / 2
-                            for p, q, r in zip(result(pos), result(other_pos1), result(other_pos2))
+                            for p, q, r in zip(
+                                result(pos), result(other_pos1), result(other_pos2)
+                            )
                         )
                     )
                 case _:

@@ -133,7 +133,8 @@ class Solution(InputAsLinesSolution):
                 (
                     transform(*local_coordinates[light_id])[0] + offset_x,
                     transform(*local_coordinates[light_id])[1] + offset_y,
-                ) == expected_position
+                )
+                == expected_position
                 for light_id, expected_position in anchors.items()
             ):
                 # Apply the matching orientation to light 2026.
@@ -148,9 +149,9 @@ class Solution(InputAsLinesSolution):
 
         return self.FindCenter(input)
 
-    def pt2(self, input, anchors = None, target = None):
+    def pt2(self, input, anchors=None, target=None):
         self.debug(input)
-        
+
         return self.FindOrientation(input, anchors, target)
 
     def part_1(self):
