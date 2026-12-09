@@ -1,0 +1,290 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Day</button>
+<button onclick="navigateTo('next')">Next Day</button>
+</div>
+<h1>Day 09</h1>
+<pre>
+<span>import time</span>
+<span>import scipy</span>
+<span></span>
+<span>from ..base.advent import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2026</span>
+<span>    _day = 9</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        grid = {</span>
+<span>            (x, y): char</span>
+<span>            for y, row in enumerate(input)</span>
+<span>            for x, char in enumerate(row)</span>
+<span>        }</span>
+<span></span>
+<span>        return grid</span>
+<span></span>
+<span>    def AnalyzeGrid(self, grid, x, y):</span>
+<span>        # Neighbor cannot connect toward the current tile.</span>
+<span>        left_blocked = grid.get((x - 1, y), "#") in "#J7|"</span>
+<span>        right_blocked = grid.get((x + 1, y), "#") in "#LF|"</span>
+<span>        up_blocked = grid.get((x, y - 1), "#") in "#JL-"</span>
+<span>        down_blocked = grid.get((x, y + 1), "#") in "#7F-"</span>
+<span></span>
+<span>        # Neighbor definitely connects toward the current tile.</span>
+<span>        left_connected = grid.get((x - 1, y), "#") in "LF-"</span>
+<span>        right_connected = grid.get((x + 1, y), "#") in "J7-"</span>
+<span>        up_connected = grid.get((x, y - 1), "#") in "7F|"</span>
+<span>        down_connected = grid.get((x, y + 1), "#") in "JL|"</span>
+<span></span>
+<span>        # Neighbor could connect toward the current tile.</span>
+<span>        left_possible = grid.get((x - 1, y), "#") in ".LF-"</span>
+<span>        right_possible = grid.get((x + 1, y), "#") in ".J7-"</span>
+<span>        up_possible = grid.get((x, y - 1), "#") in ".7F|"</span>
+<span>        down_possible = grid.get((x, y + 1), "#") in ".JL|"</span>
+<span></span>
+<span>        return (</span>
+<span>            left_blocked, right_blocked, up_blocked, down_blocked,</span>
+<span>            left_connected, right_connected, up_connected, down_connected,</span>
+<span>            left_possible, right_possible, up_possible, down_possible</span>
+<span>        )</span>
+<span></span>
+<span>    def GetNewConnector(self, grid, x, y, d=None):</span>
+<span>        (</span>
+<span>            left_blocked, right_blocked, up_blocked, down_blocked,</span>
+<span>            left_connected, right_connected, up_connected, down_connected,</span>
+<span>            left_possible, right_possible, up_possible, down_possible</span>
+<span>        ) = self.AnalyzeGrid(grid, x, y)</span>
+<span></span>
+<span>        if d is not None:</span>
+<span>            if (</span>
+<span>                (x - 1, y) in grid</span>
+<span>                and not left_blocked</span>
+<span>                and not left_connected</span>
+<span>                and d.connected((x, y), (x - 1, y))</span>
+<span>            ):</span>
+<span>                left_blocked = True</span>
+<span></span>
+<span>            if (</span>
+<span>                (x + 1, y) in grid</span>
+<span>                and not right_blocked</span>
+<span>                and not right_connected</span>
+<span>                and d.connected((x, y), (x + 1, y))</span>
+<span>            ):</span>
+<span>                right_blocked = True</span>
+<span></span>
+<span>            if (</span>
+<span>                (x, y - 1) in grid</span>
+<span>                and not up_blocked</span>
+<span>                and not up_connected</span>
+<span>                and d.connected((x, y), (x, y - 1))</span>
+<span>            ):</span>
+<span>                up_blocked = True</span>
+<span></span>
+<span>            if (</span>
+<span>                (x, y + 1) in grid</span>
+<span>                and not down_blocked</span>
+<span>                and not down_connected</span>
+<span>                and d.connected((x, y), (x, y + 1))</span>
+<span>            ):</span>
+<span>                down_blocked = True</span>
+<span></span>
+<span>        connector = None</span>
+<span></span>
+<span>        if left_blocked and right_blocked: connector = "|"</span>
+<span>        if up_blocked and down_blocked: connector = "-"</span>
+<span></span>
+<span>        if left_blocked and up_blocked and right_possible and down_possible: connector = "F"</span>
+<span>        if right_blocked and up_blocked and left_possible and down_possible: connector = "7"</span>
+<span>        if left_blocked and down_blocked and right_possible and up_possible: connector = "L"</span>
+<span>        if right_blocked and down_blocked and left_possible and up_possible: connector = "J"</span>
+<span></span>
+<span>        if left_blocked and right_blocked and up_connected and down_possible: connector = "|"</span>
+<span>        if left_blocked and right_blocked and up_possible and down_connected: connector = "|"</span>
+<span>        if up_blocked and down_blocked and left_connected and right_possible: connector = "-"</span>
+<span>        if up_blocked and down_blocked and left_possible and right_connected: connector = "-"</span>
+<span></span>
+<span>        if right_connected and down_connected: connector = "F"</span>
+<span>        if left_connected and down_connected: connector = "7"</span>
+<span>        if right_connected and up_connected: connector = "L"</span>
+<span>        if left_connected and up_connected: connector = "J"</span>
+<span></span>
+<span>        if up_connected and down_connected: connector = "|"</span>
+<span>        if left_connected and right_connected: connector = "-"</span>
+<span></span>
+<span>        return connector</span>
+<span></span>
+<span>    def GetTimeToPrint(self, grid):</span>
+<span>        duration = sum(</span>
+<span>            (1 + y + x * 1000) *</span>
+<span>            {</span>
+<span>                ".": 0,</span>
+<span>                "#": 0,</span>
+<span>                "|": 2,</span>
+<span>                "-": 3,</span>
+<span>                "F": 5,</span>
+<span>                "7": 7,</span>
+<span>                "L": 11,</span>
+<span>                "J": 13</span>
+<span>            }[char]</span>
+<span>            for (x, y), char in grid.items()</span>
+<span>        )</span>
+<span></span>
+<span>        return duration</span>
+<span></span>
+<span>    def FixGrid(self, input):</span>
+<span>        grid = self.Parse(input)</span>
+<span></span>
+<span>        while True:</span>
+<span>            current_grid = grid.copy()</span>
+<span></span>
+<span>            for x, y in grid:</span>
+<span>                if grid[(x, y)] != ".":</span>
+<span>                    continue</span>
+<span></span>
+<span>                connector = self.GetNewConnector(grid, x, y)</span>
+<span></span>
+<span>                if connector:</span>
+<span>                    grid[(x, y)] = connector</span>
+<span></span>
+<span>            if grid == current_grid:</span>
+<span>                break</span>
+<span></span>
+<span>        return grid</span>
+<span></span>
+<span>    # cheating with a DisjpointSet, useful to track which pipe tiles are already connected, </span>
+<span>    # so I can avoid creating connections that would close a loop prematurely</span>
+<span>    # e.g in</span>
+<span>    # if (</span>
+<span>    #   (x - 1, y) in grid</span>
+<span>    #       and not left_blocked</span>
+<span>    #       and not left_connected</span>
+<span>    #       and d.connected((x, y), (x - 1, y))):</span>
+<span>    #   left_blocked = True</span>
+<span>    # this checks whether the current tile and its left neighbor are already connected through another path.</span>
+<span>    # if they are, connecting them directly would create a cycle, therefore I treat that direction as blocked.</span>
+<span>    # same logic applies to the other three directions.</span>
+<span>    def BuildLoop(self, input):</span>
+<span>        grid = self.Parse(input)</span>
+<span></span>
+<span>        d = scipy.cluster.hierarchy.DisjointSet(grid.keys())</span>
+<span></span>
+<span>        # Merge existing connectors.</span>
+<span>        for (x, y), char in grid.items():</span>
+<span>            if char in "J7-" and (x - 1, y) in grid:</span>
+<span>                d.merge((x, y), (x - 1, y))</span>
+<span></span>
+<span>            if char in "LF-" and (x + 1, y) in grid:</span>
+<span>                d.merge((x, y), (x + 1, y))</span>
+<span></span>
+<span>            if char in "JL|" and (x, y - 1) in grid:</span>
+<span>                d.merge((x, y), (x, y - 1))</span>
+<span></span>
+<span>            if char in "7F|" and (x, y + 1) in grid:</span>
+<span>                d.merge((x, y), (x, y + 1))</span>
+<span></span>
+<span>        fixable = True</span>
+<span></span>
+<span>        while fixable:</span>
+<span>            fixable = False</span>
+<span></span>
+<span>            for x, y in grid:</span>
+<span>                if grid[(x, y)] != ".":</span>
+<span>                    continue</span>
+<span></span>
+<span>                connector = self.GetNewConnector(grid, x, y, d)</span>
+<span></span>
+<span>                if connector:</span>
+<span>                    fixable = True</span>
+<span></span>
+<span>                    grid[(x, y)] = connector</span>
+<span></span>
+<span>                    if connector in "J7-" and (x - 1, y) in grid:</span>
+<span>                        d.merge((x, y), (x - 1, y))</span>
+<span></span>
+<span>                    if connector in "LF-" and (x + 1, y) in grid:</span>
+<span>                        d.merge((x, y), (x + 1, y))</span>
+<span></span>
+<span>                    if connector in "JL|" and (x, y - 1) in grid:</span>
+<span>                        d.merge((x, y), (x, y - 1))</span>
+<span></span>
+<span>                    if connector in "7F|" and (x, y + 1) in grid:</span>
+<span>                        d.merge((x, y), (x, y + 1))</span>
+<span></span>
+<span>        return grid</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        new_grid = self.FixGrid(input)</span>
+<span></span>
+<span>        duration = self.GetTimeToPrint(new_grid)</span>
+<span></span>
+<span>        return duration</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        new_grid = self.BuildLoop(input)</span>
+<span></span>
+<span>        duration = self.GetTimeToPrint(new_grid)</span>
+<span></span>
+<span>        return duration</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution()</span>
+<span></span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution.part_2()</span>
+</pre>

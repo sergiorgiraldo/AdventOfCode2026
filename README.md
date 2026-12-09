@@ -51,6 +51,7 @@ setup a virtual env and install components (`curl -LsSf https://astral.sh/uv/ins
 - `git-crypt init` (`brew install git-crypt`, if needed)
 - `git-crypt add-gpg-user sergio@giraldo.com.br`
 - Make sure the .gitattributes are copied from prev year
+- `git-crypt unlock` if cloning
 
 ### version
 

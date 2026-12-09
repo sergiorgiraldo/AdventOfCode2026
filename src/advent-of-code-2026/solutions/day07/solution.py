@@ -41,7 +41,7 @@ class Solution(InputAsLinesSolution):
         }
 
         @functools.cache
-        def position(name: str):
+        def position(name):
             instruction, coords = instructions[name]
 
             if instruction == "at":

@@ -4,7 +4,6 @@ import time
 from collections import defaultdict, deque
 from math import isqrt
 
-import matplotlib.pyplot as plt
 import networkx as nx
 
 from ..base.advent import *
