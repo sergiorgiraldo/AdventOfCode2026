@@ -5,6 +5,7 @@ from math import floor, isqrt
 
 from ..base.advent import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2026
     _day = 8
@@ -31,35 +32,33 @@ class Solution(InputAsLinesSolution):
 
         return password[start : start + length]
 
-    """ 
-    In the first pass, the length increases 1; the second, increases by 3 (1+2); the third, increases by 6 (1+2+3)
-    and so on, this is the trinagular number:1,3,6,10,15, .... (from day 7, 2021)
-
-    The total number of appended characters after n steps is the triangular number:
-
-        T(n) = (n(n+1))/2
-
-    For a target position i and seed length L, calculate its relative position beyond the seed:
-
-        p = i - L
-
-    The step that generates this character is the smallest integer n satisfying:
-
-        T(n) >= p
-
-    This gives the quadratic inequality:
-
-        (n(n + 1))/2 >= p
-
-    If n is large (it is!), we can approximate n(n + 1) ~ n^n, so:
-    n^n / 2 ~ p
-    n^n ~ 2p
-    n ~ sqrt(2p)
-
-    I subtract 0.5 and 1 just to be conservative and I do the loop in FindPosition, as I am using an approximation
-
-    Then at step n, characters from positions [n, 2n-1] are copied in reverse order.
-    """
+    # In the first pass, the length increases 1; the second, increases by 3 (1+2); the third, increases by 6 (1+2+3)
+    # and so on, this is the trinagular number:1,3,6,10,15, .... (from day 7, 2021)
+    #
+    # The total number of appended characters after n steps is the triangular number:
+    #
+    #  T(n) = (n(n+1))/2
+    #
+    # For a target position i and seed length L, calculate its relative position beyond the seed:
+    #
+    #  p = i - L
+    #
+    # The step that generates this character is the smallest integer n satisfying:
+    #
+    #  T(n) >= p
+    #
+    # This gives the quadratic inequality:
+    #
+    #  (n(n + 1))/2 >= p
+    #
+    # If n is large (it is!), we can approximate n(n + 1) ~ n^n, so:
+    #  n^n / 2 ~ p
+    #  n^n ~ 2p
+    #  n ~ sqrt(2p)
+    #
+    # I subtract 1 just to be conservative and I do the loop in FindPosition, as I am using an approximation
+    #
+    # Then at step n, characters from positions [n, 2n-1] are copied in reverse order.
     def GetHardPassword(self, input):
         seed, start, length = self.Parse(input)
         length_seed = len(seed)
@@ -71,32 +70,33 @@ class Solution(InputAsLinesSolution):
             position = curr
             while position > length_seed:
                 position = self.FindPosition(position, length_seed)
-            password += seed[position - 1] # python uses 0-based indexing :)
+            password += seed[position - 1]  # python uses 0-based indexing :)
 
         return password
 
-    # based on the triangular number, I identify the step where the block was generated. 
+    # based on the triangular number, I identify the step where the block was generated.
     # then return the character's source position within the reversed block.
     #
     # e.g
     # take seed ABCDE
-    # step 0 - ABCDE/ 1 - ABCDEA/2 - ABCDEABA/3 - ABCDEABAEDC  
+    # step 0 - ABCDE/ 1 - ABCDEA/2 - ABCDEABA/3 - ABCDEABAEDC
     # suppose I want char at pos 10, then the offset beyond the seed it is at 10 - 5 = 5
     # triangular number for it is 6 (n = 3), it tells the 10th character was generated on step 3.
-    # step 3 copies from positions 3,4,5. 
+    # step 3 copies from positions 3,4,5.
     # so I sum the length original (seed) + added length (triangle). from it I subtract the position to know which is the character
     # then I add the step, because n is the first original position copied during step n.
     # 6 + 5 - 10 + 3 = 4 (D in pos 4 ABCDE)(D in pos 10 ABCDEABAEDC)
-    # return triangle + len_seed - position + n 
-    # return n + triangle - position + len_seed 
+    #
+    # return triangle + len_seed - position + n
+    # return n + triangle - position + len_seed
     # return n + triangle - (position - len_seed)
     # return n + triangle - offset
     def FindPosition(self, position, length_seed):
         offset = position - length_seed
 
-        n = floor(isqrt(offset * 2) - 0.5) - 1 #estimate
+        n = floor(isqrt(offset * 2)) - 1  # estimate
 
-        while n * (n + 1) // 2 < offset: #find exact
+        while n * (n + 1) // 2 < offset:  # find exact
             n += 1
 
         triangle_number = n * (n + 1) // 2
