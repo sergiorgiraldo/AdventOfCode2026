@@ -1,9 +1,7 @@
 import time
-
 import scipy
 
 from ..base.advent import *
-
 
 class Solution(InputAsLinesSolution):
     _year = 2026
@@ -161,11 +159,9 @@ class Solution(InputAsLinesSolution):
                 if grid[(x, y)] != ".":
                     continue
 
-                connector = self.GetNewConnector(grid, x, y)
-
-                if connector:
+                if connector := self.GetNewConnector(grid, x, y):
                     grid[(x, y)] = connector
-
+                
             if grid == current_grid:
                 break
 
@@ -211,9 +207,7 @@ class Solution(InputAsLinesSolution):
                 if grid[(x, y)] != ".":
                     continue
 
-                connector = self.GetNewConnector(grid, x, y, d)
-
-                if connector:
+                if connector := self.GetNewConnector(grid, x, y, d):
                     fixable = True
 
                     grid[(x, y)] = connector
