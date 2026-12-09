@@ -8,7 +8,7 @@ My solutions to [Advent of Code 2026](https://adventofcode.com/2026) done in Pyt
 
 ![](https://img.shields.io/badge/day%20📅-9-blue)
 
-![](https://img.shields.io/badge/stars%20⭐-16-yellow)
+![](https://img.shields.io/badge/stars%20⭐-18-yellow)
 
 ---
 
