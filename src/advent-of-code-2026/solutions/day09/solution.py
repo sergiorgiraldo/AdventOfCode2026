@@ -10,30 +10,31 @@ class Solution(InputAsLinesSolution):
     _is_debugging = False
 
     def Parse(self, input):
-        grid = {
+        board = {
             (x, y): char for y, row in enumerate(input) for x, char in enumerate(row)
         }
 
-        return grid
+        return board
 
-    def AnalyzeGrid(self, grid, x, y):
+    # i didnt make anything fancy, it is mostly observation of the patterns arising from J, 7, L, F
+    def AnalyzeBoard(self, board, x, y):
         # Neighbor cannot connect toward the current tile.
-        left_blocked = grid.get((x - 1, y), "#") in "#J7|"
-        right_blocked = grid.get((x + 1, y), "#") in "#LF|"
-        up_blocked = grid.get((x, y - 1), "#") in "#JL-"
-        down_blocked = grid.get((x, y + 1), "#") in "#7F-"
+        left_blocked = board.get((x - 1, y), "#") in "#J7|"
+        right_blocked = board.get((x + 1, y), "#") in "#LF|"
+        up_blocked = board.get((x, y - 1), "#") in "#JL-"
+        down_blocked = board.get((x, y + 1), "#") in "#7F-"
 
         # Neighbor definitely connects toward the current tile.
-        left_connected = grid.get((x - 1, y), "#") in "LF-"
-        right_connected = grid.get((x + 1, y), "#") in "J7-"
-        up_connected = grid.get((x, y - 1), "#") in "7F|"
-        down_connected = grid.get((x, y + 1), "#") in "JL|"
+        left_connected = board.get((x - 1, y), "#") in "LF-"
+        right_connected = board.get((x + 1, y), "#") in "J7-"
+        up_connected = board.get((x, y - 1), "#") in "7F|"
+        down_connected = board.get((x, y + 1), "#") in "JL|"
 
         # Neighbor could connect toward the current tile.
-        left_possible = grid.get((x - 1, y), "#") in ".LF-"
-        right_possible = grid.get((x + 1, y), "#") in ".J7-"
-        up_possible = grid.get((x, y - 1), "#") in ".7F|"
-        down_possible = grid.get((x, y + 1), "#") in ".JL|"
+        left_possible = board.get((x - 1, y), "#") in ".LF-"
+        right_possible = board.get((x + 1, y), "#") in ".J7-"
+        up_possible = board.get((x, y - 1), "#") in ".7F|"
+        down_possible = board.get((x, y + 1), "#") in ".JL|"
 
         return (
             left_blocked,
@@ -50,7 +51,7 @@ class Solution(InputAsLinesSolution):
             down_possible,
         )
 
-    def GetNewConnector(self, grid, x, y, d=None):
+    def GetNewConnector(self, board, x, y, d=None):
         (
             left_blocked,
             right_blocked,
@@ -64,11 +65,11 @@ class Solution(InputAsLinesSolution):
             right_possible,
             up_possible,
             down_possible,
-        ) = self.AnalyzeGrid(grid, x, y)
+        ) = self.AnalyzeBoard(board, x, y)
 
-        if d is not None:
+        if d:
             if (
-                (x - 1, y) in grid
+                (x - 1, y) in board
                 and not left_blocked
                 and not left_connected
                 and d.connected((x, y), (x - 1, y))
@@ -76,7 +77,7 @@ class Solution(InputAsLinesSolution):
                 left_blocked = True
 
             if (
-                (x + 1, y) in grid
+                (x + 1, y) in board
                 and not right_blocked
                 and not right_connected
                 and d.connected((x, y), (x + 1, y))
@@ -84,7 +85,7 @@ class Solution(InputAsLinesSolution):
                 right_blocked = True
 
             if (
-                (x, y - 1) in grid
+                (x, y - 1) in board
                 and not up_blocked
                 and not up_connected
                 and d.connected((x, y), (x, y - 1))
@@ -92,7 +93,7 @@ class Solution(InputAsLinesSolution):
                 up_blocked = True
 
             if (
-                (x, y + 1) in grid
+                (x, y + 1) in board
                 and not down_blocked
                 and not down_connected
                 and d.connected((x, y), (x, y + 1))
@@ -117,11 +118,11 @@ class Solution(InputAsLinesSolution):
 
         if left_blocked and right_blocked and up_connected and down_possible:
             connector = "|"
-        if left_blocked and right_blocked and up_possible and down_connected:
+        if left_blocked and right_blocked and down_connected and up_possible :
             connector = "|"
         if up_blocked and down_blocked and left_connected and right_possible:
             connector = "-"
-        if up_blocked and down_blocked and left_possible and right_connected:
+        if up_blocked and down_blocked and right_connected and left_possible:
             connector = "-"
 
         if right_connected and down_connected:
@@ -140,38 +141,38 @@ class Solution(InputAsLinesSolution):
 
         return connector
 
-    def GetTimeToPrint(self, grid):
+    def GetTimeToPrint(self, board):
         duration = sum(
             (1 + y + x * 1000)
             * {".": 0, "#": 0, "|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13}[char]
-            for (x, y), char in grid.items()
+            for (x, y), char in board.items()
         )
 
         return duration
 
-    def FixGrid(self, input):
-        grid = self.Parse(input)
+    def FixBoard(self, input):
+        board = self.Parse(input)
 
         while True:
-            current_grid = grid.copy()
+            current_board = board.copy()
 
-            for x, y in grid:
-                if grid[(x, y)] != ".":
+            for x, y in board:
+                if board[(x, y)] != ".":
                     continue
 
-                if connector := self.GetNewConnector(grid, x, y):
-                    grid[(x, y)] = connector
+                if connector := self.GetNewConnector(board, x, y):
+                    board[(x, y)] = connector
                 
-            if grid == current_grid:
+            if board == current_board:
                 break
 
-        return grid
+        return board
 
-    # cheating with a DisjpointSet, useful to track which pipe tiles are already connected,
+    # cheating with a DisjpointSet, useful to track which board tiles are already connected,
     # so I can avoid creating connections that would close a loop prematurely
-    # e.g in
+    # e.g this piece in GetNewConnector
     # if (
-    #   (x - 1, y) in grid
+    #   (x - 1, y) in board
     #       and not left_blocked
     #       and not left_connected
     #       and d.connected((x, y), (x - 1, y))):
@@ -179,23 +180,25 @@ class Solution(InputAsLinesSolution):
     # this checks whether the current tile and its left neighbor are already connected through another path.
     # if they are, connecting them directly would create a cycle, therefore I treat that direction as blocked.
     # same logic applies to the other three directions.
+    #
+    # https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.DisjointSet.html
     def BuildLoop(self, input):
-        grid = self.Parse(input)
+        board = self.Parse(input)
 
-        d = scipy.cluster.hierarchy.DisjointSet(grid.keys())
+        d = scipy.cluster.hierarchy.DisjointSet(board.keys())
 
         # Merge existing connectors.
-        for (x, y), char in grid.items():
-            if char in "J7-" and (x - 1, y) in grid:
+        for (x, y), char in board.items():
+            if char in "J7-" and (x - 1, y) in board:
                 d.merge((x, y), (x - 1, y))
 
-            if char in "LF-" and (x + 1, y) in grid:
+            if char in "LF-" and (x + 1, y) in board:
                 d.merge((x, y), (x + 1, y))
 
-            if char in "JL|" and (x, y - 1) in grid:
+            if char in "JL|" and (x, y - 1) in board:
                 d.merge((x, y), (x, y - 1))
 
-            if char in "7F|" and (x, y + 1) in grid:
+            if char in "7F|" and (x, y + 1) in board:
                 d.merge((x, y), (x, y + 1))
 
         fixable = True
@@ -203,44 +206,44 @@ class Solution(InputAsLinesSolution):
         while fixable:
             fixable = False
 
-            for x, y in grid:
-                if grid[(x, y)] != ".":
+            for x, y in board:
+                if board[(x, y)] != ".":
                     continue
 
-                if connector := self.GetNewConnector(grid, x, y, d):
+                if connector := self.GetNewConnector(board, x, y, d):
                     fixable = True
 
-                    grid[(x, y)] = connector
+                    board[(x, y)] = connector
 
-                    if connector in "J7-" and (x - 1, y) in grid:
+                    if connector in "J7-" and (x - 1, y) in board:
                         d.merge((x, y), (x - 1, y))
 
-                    if connector in "LF-" and (x + 1, y) in grid:
+                    if connector in "LF-" and (x + 1, y) in board:
                         d.merge((x, y), (x + 1, y))
 
-                    if connector in "JL|" and (x, y - 1) in grid:
+                    if connector in "JL|" and (x, y - 1) in board:
                         d.merge((x, y), (x, y - 1))
 
-                    if connector in "7F|" and (x, y + 1) in grid:
+                    if connector in "7F|" and (x, y + 1) in board:
                         d.merge((x, y), (x, y + 1))
 
-        return grid
+        return board
 
     def pt1(self, input):
         self.debug(input)
 
-        new_grid = self.FixGrid(input)
+        new_board = self.FixBoard(input)
 
-        duration = self.GetTimeToPrint(new_grid)
+        duration = self.GetTimeToPrint(new_board)
 
         return duration
 
     def pt2(self, input):
         self.debug(input)
 
-        new_grid = self.BuildLoop(input)
+        new_board = self.BuildLoop(input)
 
-        duration = self.GetTimeToPrint(new_grid)
+        duration = self.GetTimeToPrint(new_board)
 
         return duration
 
