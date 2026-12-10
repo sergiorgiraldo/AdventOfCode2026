@@ -28,7 +28,7 @@ class Solution(InputAsBlockSolution):
                     point: (point + delta if point + delta in labyrinth else point)
                     for point in labyrinth
                 }
-                for name, delta in {
+                for move, delta in {
                     "R": 1j,
                     "L": -1j,
                     "U": -1,
@@ -76,8 +76,8 @@ class Solution(InputAsBlockSolution):
                 state = current_state
 
                 while state != start:
-                    state, direction_name = previous[state]
-                    path.append(direction_name)
+                    state, move = previous[state]
+                    path.append(move)
 
                 path.reverse()
                 return path_cost, "".join(path)
