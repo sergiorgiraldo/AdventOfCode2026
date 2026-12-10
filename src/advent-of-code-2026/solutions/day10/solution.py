@@ -25,9 +25,7 @@ class Solution(InputAsBlockSolution):
 
             directions = {
                 name: {
-                    point: (
-                        point + delta if point + delta in labyrinth else point
-                    )
+                    point: (point + delta if point + delta in labyrinth else point)
                     for point in labyrinth
                 }
                 for name, delta in {
