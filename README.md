@@ -6,9 +6,9 @@ My solutions to [Advent of Code 2026](https://adventofcode.com/2026) done in Pyt
 
 ## Performance
 
-![](https://img.shields.io/badge/day%20📅-9-blue)
+![](https://img.shields.io/badge/day%20📅-10-blue)
 
-![](https://img.shields.io/badge/stars%20⭐-18-yellow)
+![](https://img.shields.io/badge/stars%20⭐-20-yellow)
 
 ---
 
