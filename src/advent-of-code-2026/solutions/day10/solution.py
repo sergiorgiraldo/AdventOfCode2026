@@ -1,23 +1,24 @@
 # puzzle prompt: https://adventofcode.com/2026/day/10
 
 import time
-from collections import defaultdict 
+from collections import defaultdict
 
 from ..base.advent import *
+
 
 class Solution(InputAsBlockSolution):
     _year = 2026
     _day = 10
-    
+
     _is_debugging = False
 
     # this puzzles work nicely with complex numbers
-    def Parse(self, input):        
+    def Parse(self, input):
         labyrinths = []
 
         for block in input:
             labyrinth = {
-                row + column*1j: char
+                row + column * 1j: char
                 for row, line in enumerate(block)
                 for column, char in enumerate(line)
                 if char != "#"
@@ -25,7 +26,9 @@ class Solution(InputAsBlockSolution):
 
             directions = [
                 {
-                    point: point + direction if point + direction in labyrinth else point
+                    point: (
+                        point + direction if point + direction in labyrinth else point
+                    )
                     for point in labyrinth
                 }
                 for direction in (-1, 1, -1j, 1j)
@@ -36,46 +39,64 @@ class Solution(InputAsBlockSolution):
         return labyrinths
 
     # BFS
-    def Traverse(self, starts, directions):
-        dist = {s: 0 for s in starts}
-        candidates = list(dist)
+    def Traverse(self, shelters, directions):
+        positions = {shelter: 0 for shelter in shelters}
+        candidates = list(positions)
 
         for candidate in candidates:
             for direction in directions:
-                if (v := direction[candidate]) not in dist:
-                    dist[v] = dist[candidate] + 1
-                    candidates.append(v)
-        return dist
+                if (new_position := direction[candidate]) not in positions:
+                    positions[new_position] = positions[candidate] + 1
+                    candidates.append(new_position)
+
+        return positions
 
     # A*
-    def FindPath(self, start, moves, dist):
-        f = max(dist[p] for p in start)
-        best = defaultdict(lambda: 10**9, {start: 0})
-        buckets = defaultdict(list, {f: [(0, start)]})
+    def FindPath(self, start, directions, shelters):
+        estimated_cost = max(shelters[position] for position in start)
+
+        best_cost = defaultdict(lambda: 10**9, {start: 0})  ## big enough
+
+        cost_buckets = defaultdict(list, {estimated_cost: [(0, start)]})
+
         while True:
-            while not buckets[f]:
-                f += 1
-            g, s = buckets[f].pop()
-            if g == best[s]:
-                if f == g:
-                    return g
-                ng = g + 1
-                for mv in moves:
-                    ns = tuple(mv[p] for p in s)
-                    if ng < best[ns]:
-                        best[ns] = ng
-                        h = max(dist[p] for p in ns)
-                        buckets[ng + h].append((ng, ns))
+            while not cost_buckets[estimated_cost]:
+                estimated_cost += 1
+
+            path_cost, current_state = cost_buckets[estimated_cost].pop()
+
+            if path_cost == best_cost[current_state]:
+                if estimated_cost == path_cost:
+                    return path_cost
+
+                next_cost = path_cost + 1
+
+                for direction in directions:
+                    next_state = tuple(
+                        direction[position] for position in current_state
+                    )
+
+                    if next_cost < best_cost[next_state]:
+                        best_cost[next_state] = next_cost
+
+                        heuristic_cost = max(
+                            shelters[position] for position in next_state
+                        )
+
+                        total_cost = next_cost + heuristic_cost
+                        cost_buckets[total_cost].append((next_cost, next_state))
 
     def MoveToShelter(self, input):
         res = 1
 
         labyrinths = self.Parse(input)
 
-        for labyrinth, directions in labyrinths:        
-            candidates = self.Traverse([point for point, char in labyrinth.items() if char == 'S'], directions)
-            
-            robots = tuple(point for point, char in labyrinth.items() if char == '@')
+        for labyrinth, directions in labyrinths:
+            candidates = self.Traverse(
+                [point for point, char in labyrinth.items() if char == "S"], directions
+            )
+
+            robots = tuple(point for point, char in labyrinth.items() if char == "@")
 
             res *= sum(candidates[point] for point in robots)
 
@@ -86,15 +107,17 @@ class Solution(InputAsBlockSolution):
 
         labyrinths = self.Parse(input)
 
-        for labyrinth, directions in labyrinths:        
-            candidates = self.Traverse([point for point, char in labyrinth.items() if char == 'S'], directions)
-            
-            robots = tuple(point for point, char in labyrinth.items() if char == '@')
+        for labyrinth, directions in labyrinths:
+            candidates = self.Traverse(
+                [point for point, char in labyrinth.items() if char == "S"], directions
+            )
+
+            robots = tuple(point for point, char in labyrinth.items() if char == "@")
 
             res *= self.FindPath(robots, directions, candidates)
 
         return res
-        
+
     def pt1(self, input):
         self.debug(input)
 
@@ -104,7 +127,7 @@ class Solution(InputAsBlockSolution):
         self.debug(input)
 
         return self.UseBroadcasting(input)
-        
+
     def part_1(self):
         start_time = time.time()
 
@@ -123,9 +146,10 @@ class Solution(InputAsBlockSolution):
 
         self.solve("2", res, (end_time - start_time))
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     solution = Solution()
 
     solution.part_1()
-    
+
     solution.part_2()

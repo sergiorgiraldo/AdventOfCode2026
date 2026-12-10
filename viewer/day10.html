@@ -1,0 +1,182 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Day</button>
+<button onclick="navigateTo('next')">Next Day</button>
+</div>
+<h1>Day 10</h1>
+<pre>
+<span># puzzle prompt: https://adventofcode.com/2026/day/10</span>
+<span></span>
+<span>import time</span>
+<span>from collections import defaultdict </span>
+<span></span>
+<span>from ..base.advent import *</span>
+<span></span>
+<span>class Solution(InputAsBlockSolution):</span>
+<span>    _year = 2026</span>
+<span>    _day = 10</span>
+<span>    </span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    # this puzzles work nicely with complex numbers</span>
+<span>    def Parse(self, input):        </span>
+<span>        labyrinths = []</span>
+<span></span>
+<span>        for block in input:</span>
+<span>            labyrinth = {</span>
+<span>                row + column*1j: char</span>
+<span>                for row, line in enumerate(block)</span>
+<span>                for column, char in enumerate(line)</span>
+<span>                if char != "#"</span>
+<span>            }</span>
+<span></span>
+<span>            directions = [</span>
+<span>                {</span>
+<span>                    point: point + direction if point + direction in labyrinth else point</span>
+<span>                    for point in labyrinth</span>
+<span>                }</span>
+<span>                for direction in (-1, 1, -1j, 1j)</span>
+<span>            ]</span>
+<span></span>
+<span>            labyrinths.append((labyrinth, directions))</span>
+<span></span>
+<span>        return labyrinths</span>
+<span></span>
+<span>    # BFS</span>
+<span>    def Traverse(self, shelters, directions):</span>
+<span>        positions = {shelter: 0 for shelter in shelters}</span>
+<span>        candidates = list(positions)</span>
+<span></span>
+<span>        for candidate in candidates:</span>
+<span>            for direction in directions:</span>
+<span>                if (new_position := direction[candidate]) not in positions:</span>
+<span>                    positions[new_position] = positions[candidate] + 1</span>
+<span>                    candidates.append(new_position)</span>
+<span></span>
+<span>        return positions</span>
+<span></span>
+<span>    # A*</span>
+<span>    def FindPath(self, start, directions, shelters):</span>
+<span>        estimated_cost = max(shelters[position] for position in start)</span>
+<span></span>
+<span>        best_cost = defaultdict(lambda: 10**9, {start: 0}) ## big enough</span>
+<span></span>
+<span>        cost_buckets = defaultdict(list, {estimated_cost: [(0, start)]})</span>
+<span></span>
+<span>        while True:</span>
+<span>            while not cost_buckets[estimated_cost]:</span>
+<span>                estimated_cost += 1</span>
+<span></span>
+<span>            path_cost, current_state = cost_buckets[estimated_cost].pop()</span>
+<span></span>
+<span>            if path_cost == best_cost[current_state]:</span>
+<span>                if estimated_cost == path_cost:</span>
+<span>                    return path_cost</span>
+<span></span>
+<span>                next_cost = path_cost + 1</span>
+<span></span>
+<span>                for direction in directions:</span>
+<span>                    next_state = tuple(direction[position] for position in current_state)</span>
+<span></span>
+<span>                    if next_cost < best_cost[next_state]:</span>
+<span>                        best_cost[next_state] = next_cost</span>
+<span></span>
+<span>                        heuristic_cost = max(</span>
+<span>                            shelters[position] for position in next_state</span>
+<span>                        )</span>
+<span></span>
+<span>                        total_cost = next_cost + heuristic_cost</span>
+<span>                        cost_buckets[total_cost].append((next_cost, next_state))</span>
+<span></span>
+<span>    def MoveToShelter(self, input):</span>
+<span>        res = 1</span>
+<span></span>
+<span>        labyrinths = self.Parse(input)</span>
+<span></span>
+<span>        for labyrinth, directions in labyrinths:        </span>
+<span>            candidates = self.Traverse([point for point, char in labyrinth.items() if char == 'S'], directions)</span>
+<span>            </span>
+<span>            robots = tuple(point for point, char in labyrinth.items() if char == '@')</span>
+<span></span>
+<span>            res *= sum(candidates[point] for point in robots)</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    def UseBroadcasting(self, input):</span>
+<span>        res = 1</span>
+<span></span>
+<span>        labyrinths = self.Parse(input)</span>
+<span></span>
+<span>        for labyrinth, directions in labyrinths:        </span>
+<span>            candidates = self.Traverse([point for point, char in labyrinth.items() if char == 'S'], directions)</span>
+<span>            </span>
+<span>            robots = tuple(point for point, char in labyrinth.items() if char == '@')</span>
+<span></span>
+<span>            res *= self.FindPath(robots, directions, candidates)</span>
+<span></span>
+<span>        return res</span>
+<span>        </span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.MoveToShelter(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.UseBroadcasting(input)</span>
+<span>        </span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>if __name__ == '__main__':</span>
+<span>    solution = Solution()</span>
+<span></span>
+<span>    solution.part_1()</span>
+<span>    </span>
+<span>    solution.part_2()</span>
+</pre>

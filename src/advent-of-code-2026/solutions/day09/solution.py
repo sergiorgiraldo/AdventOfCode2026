@@ -1,7 +1,9 @@
 import time
+
 import scipy
 
 from ..base.advent import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2026
@@ -118,7 +120,7 @@ class Solution(InputAsLinesSolution):
 
         if left_blocked and right_blocked and up_connected and down_possible:
             connector = "|"
-        if left_blocked and right_blocked and down_connected and up_possible :
+        if left_blocked and right_blocked and down_connected and up_possible:
             connector = "|"
         if up_blocked and down_blocked and left_connected and right_possible:
             connector = "-"
@@ -162,7 +164,7 @@ class Solution(InputAsLinesSolution):
 
                 if connector := self.GetNewConnector(board, x, y):
                     board[(x, y)] = connector
-                
+
             if board == current_board:
                 break
 
