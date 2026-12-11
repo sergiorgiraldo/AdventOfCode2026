@@ -12,7 +12,7 @@ class Solution(InputAsBlockSolution):
 
     _is_debugging = False
 
-    # this puzzles work nicely with complex numbers
+    # this puzzle works nicely with complex numbers
     def Parse(self, input):
         labyrinths = []
 
@@ -24,15 +24,13 @@ class Solution(InputAsBlockSolution):
                 if char != "#"
             }
 
-            directions = [
-                {
-                    point: (
-                        point + direction if point + direction in labyrinth else point
-                    )
+            directions = {
+                name: {
+                    point: (point + delta if point + delta in labyrinth else point)
                     for point in labyrinth
                 }
-                for direction in (-1, 1, -1j, 1j)
-            ]
+                for move, delta in {"R": 1j, "L": -1j, "U": -1, "D": 1}.items()
+            }
 
             labyrinths.append((labyrinth, directions))
 
@@ -44,7 +42,7 @@ class Solution(InputAsBlockSolution):
         candidates = list(positions)
 
         for candidate in candidates:
-            for direction in directions:
+            for direction in directions.values():
                 if (new_position := direction[candidate]) not in positions:
                     positions[new_position] = positions[candidate] + 1
                     candidates.append(new_position)
@@ -55,9 +53,10 @@ class Solution(InputAsBlockSolution):
     def FindPath(self, start, directions, shelters):
         estimated_cost = max(shelters[position] for position in start)
 
-        best_cost = defaultdict(lambda: 10**9, {start: 0})  ## big enough
-
+        best_cost = defaultdict(lambda: 10**9, {start: 0})
         cost_buckets = defaultdict(list, {estimated_cost: [(0, start)]})
+
+        previous = {}
 
         while True:
             while not cost_buckets[estimated_cost]:
@@ -65,26 +64,33 @@ class Solution(InputAsBlockSolution):
 
             path_cost, current_state = cost_buckets[estimated_cost].pop()
 
-            if path_cost == best_cost[current_state]:
-                if estimated_cost == path_cost:
-                    return path_cost
+            if path_cost != best_cost[current_state]:
+                continue
 
-                next_cost = path_cost + 1
+            if estimated_cost == path_cost:
+                path = []
+                state = current_state
 
-                for direction in directions:
-                    next_state = tuple(
-                        direction[position] for position in current_state
-                    )
+                while state != start:
+                    state, move = previous[state]
+                    path.append(move)
 
-                    if next_cost < best_cost[next_state]:
-                        best_cost[next_state] = next_cost
+                path.reverse()
+                return path_cost, "".join(path)
 
-                        heuristic_cost = max(
-                            shelters[position] for position in next_state
-                        )
+            next_cost = path_cost + 1
 
-                        total_cost = next_cost + heuristic_cost
-                        cost_buckets[total_cost].append((next_cost, next_state))
+            for move, direction in directions.items():
+                next_state = tuple(direction[position] for position in current_state)
+
+                if next_cost < best_cost[next_state]:
+                    best_cost[next_state] = next_cost
+                    previous[next_state] = (current_state, move)
+
+                    heuristic_cost = max(shelters[position] for position in next_state)
+
+                    total_cost = next_cost + heuristic_cost
+                    cost_buckets[total_cost].append((next_cost, next_state))
 
     def MoveToShelter(self, input):
         res = 1
@@ -114,7 +120,13 @@ class Solution(InputAsBlockSolution):
 
             robots = tuple(point for point, char in labyrinth.items() if char == "@")
 
-            res *= self.FindPath(robots, directions, candidates)
+            cost, path = self.FindPath(robots, directions, candidates)
+
+            self.debug(
+                f"Path Mine: {path}"
+            )  # Enable debug to compare my optimal path with path from AOC
+
+            res *= cost
 
         return res
 
