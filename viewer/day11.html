@@ -1,0 +1,187 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Day</button>
+<button onclick="navigateTo('next')">Next Day</button>
+</div>
+<h1>Day 11</h1>
+<pre>
+<span># puzzle prompt: https://adventofcode.com/2026/day/11</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.advent import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2026</span>
+<span>    _day = 11</span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        software = []</span>
+<span></span>
+<span>        for line in input:</span>
+<span>            tokens = line.split()</span>
+<span>            is_addition = tokens[2] == "acc"</span>
+<span>            operand = int(tokens[4] if is_addition else tokens[2])</span>
+<span>            operator, threshold = (</span>
+<span>                (tokens[7], int(tokens[8])) if len(tokens) > 5 else (None, 0)</span>
+<span>            )</span>
+<span>            software.append((is_addition, operand, operator, threshold))</span>
+<span></span>
+<span>        return software</span>
+<span></span>
+<span>    def GetPiLocation(self, input):</span>
+<span>        accumulator = 2026 #magic number from the puzzle</span>
+<span>        software = self.Parse(input)</span>
+<span></span>
+<span>        for is_addition, operand, operator, threshold in software:</span>
+<span>            if (operator == "<" and accumulator >= threshold) or (</span>
+<span>                operator == ">" and accumulator <= threshold</span>
+<span>            ):</span>
+<span>                continue</span>
+<span>            accumulator = (accumulator + operand if is_addition else operand - accumulator)</span>
+<span></span>
+<span>        return accumulator</span>
+<span></span>
+<span>    # union overlapping or adjacent inclusive integer intervals</span>
+<span>    def Merge(self, intervals):</span>
+<span>        merged_intervals = []</span>
+<span></span>
+<span>        for lower, upper in sorted(intervals):</span>
+<span>            if merged_intervals and lower <= merged_intervals[-1][1] + 1:</span>
+<span>                previous_lower, previous_upper = merged_intervals[-1]</span>
+<span>                merged_intervals[-1] = (previous_lower, max(previous_upper, upper))</span>
+<span>            else:</span>
+<span>                merged_intervals.append((lower, upper))</span>
+<span>        </span>
+<span>        return merged_intervals</span>
+<span></span>
+<span>    # I need to find all inputs that could produce 2026. Rather than trying arbitrary starting IDs, start with the interval [(2026, 2026)] </span>
+<span>    # and undo instructions from last to first.</span>
+<span>    # </span>
+<span>    # before reversing an instruction, ``possible_values`` is the union of all accumulator values immediately *after* that</span>
+<span>    # instruction from which the remaining program finishes at 2026.</span>
+<span>    # After reversing it, the intervals describe possible values immediately *before* the instruction.</span>
+<span>    # For each output interval [a, b], consider two possible paths:</span>
+<span>    #</span>
+<span>    # 1. Instruction executed. Invert its arithmetic to recover the input interval. For ``acc = acc + X``, the inverse is [a-X, b-X].</span>
+<span>    #     For ``acc = X - acc``, it is [X-b, X-a], with endpoints reversed because subtraction flips their order. Intersect this inverse</span>
+<span>    #     with the condition's *true* region, since the instruction only executes there. For ``acc < Y`` that region ends at Y-1; for</span>
+<span>    #     ``acc > Y`` it begins at Y+1. Without a condition, all inputs are eligible.</span>
+<span>    # 2. Instruction skipped. This is possible only for conditional instructions. The accumulator stays unchanged, so the input</span>
+<span>    #     interval equals the output interval intersected with the condition's *false* region. Thus ``acc < Y`` contributes values</span>
+<span>    #     >= Y, and ``acc > Y`` contributes values <= Y.</span>
+<span>    #</span>
+<span>    # Both paths may contribute predecessors to the same output interval. For example, reversing ``acc = acc + 10 if acc < 100`` for output</span>
+<span>    # 105 gives predecessor 95 (executed) and 105 (skipped). Neither can be discarded.</span>
+<span>    # Merge overlapping or adjacent intervals after each instruction keeps the representation compact and prevents duplicate</span>
+<span>    # predecessors from being counted twice. Once all instructions have been reversed, each remaining integer is a valid starting location.</span>
+<span>    # The inclusive interval [a, b] contains b-a+1 such integers.   </span>
+<span>    def FindOtherLocations(self, input):</span>
+<span>        SEARCH_BOUND = 10**18 #just big (funny, I started with 10**9, it was good for day 10, and got no answer)</span>
+<span></span>
+<span>        software = self.Parse(input)</span>
+<span>        possible_values = [(2026, 2026)] #magic number from the puzzle</span>
+<span></span>
+<span>        for is_addition, operand, operator, threshold in reversed(software):</span>
+<span>            condition_lower = -SEARCH_BOUND</span>
+<span>            condition_upper = SEARCH_BOUND</span>
+<span>            if operator == "<":</span>
+<span>                condition_upper = threshold - 1</span>
+<span>            elif operator == ">":</span>
+<span>                condition_lower = threshold + 1</span>
+<span></span>
+<span>            predecessor_intervals = []</span>
+<span>            for output_lower, output_upper in possible_values:</span>
+<span>                # Preimage when the instruction executes.</span>
+<span>                if is_addition:</span>
+<span>                    input_lower = output_lower - operand</span>
+<span>                    input_upper = output_upper - operand</span>
+<span>                else:</span>
+<span>                    input_lower = operand - output_upper</span>
+<span>                    input_upper = operand - output_lower</span>
+<span></span>
+<span>                valid_lower = max(input_lower, condition_lower)</span>
+<span>                valid_upper = min(input_upper, condition_upper)</span>
+<span>                if valid_lower <= valid_upper:</span>
+<span>                    predecessor_intervals.append((valid_lower, valid_upper))</span>
+<span></span>
+<span>                # Preimage when a conditional instruction is skipped.</span>
+<span>                if operator == "<" and max(output_lower, threshold) <= output_upper:</span>
+<span>                    predecessor_intervals.append(</span>
+<span>                        (max(output_lower, threshold), output_upper)</span>
+<span>                    )</span>
+<span>                elif operator == ">" and output_lower <= min(output_upper, threshold):</span>
+<span>                    predecessor_intervals.append(</span>
+<span>                        (output_lower, min(output_upper, threshold))</span>
+<span>                    )</span>
+<span></span>
+<span>            possible_values = self.Merge(predecessor_intervals)</span>
+<span></span>
+<span>        return sum(upper - lower + 1 for lower, upper in possible_values)</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetPiLocation(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span>        </span>
+<span>        return self.FindOtherLocations(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>if __name__ == '__main__':</span>
+<span>    solution = Solution()</span>
+<span></span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution.part_2()</span>
+<span></span>
+</pre>

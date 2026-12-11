@@ -5,6 +5,7 @@ from collections import defaultdict
 
 from ..base.advent import *
 
+
 class Solution(InputAsBlockSolution):
     _year = 2026
     _day = 10
@@ -28,12 +29,7 @@ class Solution(InputAsBlockSolution):
                     point: (point + delta if point + delta in labyrinth else point)
                     for point in labyrinth
                 }
-                for move, delta in {
-                    "R": 1j,
-                    "L": -1j,
-                    "U": -1,
-                    "D": 1
-                }.items()
+                for move, delta in {"R": 1j, "L": -1j, "U": -1, "D": 1}.items()
             }
 
             labyrinths.append((labyrinth, directions))
@@ -85,22 +81,16 @@ class Solution(InputAsBlockSolution):
             next_cost = path_cost + 1
 
             for move, direction in directions.items():
-                next_state = tuple(
-                    direction[position] for position in current_state
-                )
+                next_state = tuple(direction[position] for position in current_state)
 
                 if next_cost < best_cost[next_state]:
                     best_cost[next_state] = next_cost
                     previous[next_state] = (current_state, move)
 
-                    heuristic_cost = max(
-                        shelters[position] for position in next_state
-                    )
+                    heuristic_cost = max(shelters[position] for position in next_state)
 
                     total_cost = next_cost + heuristic_cost
-                    cost_buckets[total_cost].append(
-                        (next_cost, next_state)
-                    )
+                    cost_buckets[total_cost].append((next_cost, next_state))
 
     def MoveToShelter(self, input):
         res = 1
@@ -125,17 +115,16 @@ class Solution(InputAsBlockSolution):
 
         for labyrinth, directions in labyrinths:
             candidates = self.Traverse(
-                [point for point, char in labyrinth.items() if char == "S"],
-                directions
+                [point for point, char in labyrinth.items() if char == "S"], directions
             )
 
-            robots = tuple(
-                point for point, char in labyrinth.items() if char == "@"
-            )
+            robots = tuple(point for point, char in labyrinth.items() if char == "@")
 
             cost, path = self.FindPath(robots, directions, candidates)
 
-            self.debug(f"Path Mine: {path}") #Enable debug to compare my optimal path with path from AOC
+            self.debug(
+                f"Path Mine: {path}"
+            )  # Enable debug to compare my optimal path with path from AOC
 
             res *= cost
 

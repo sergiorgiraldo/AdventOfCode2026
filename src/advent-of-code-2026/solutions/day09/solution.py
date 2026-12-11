@@ -1,3 +1,5 @@
+# puzzle prompt: https://adventofcode.com/2026/day/9
+
 import time
 
 import scipy
