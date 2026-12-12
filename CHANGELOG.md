@@ -1,5 +1,16 @@
 # Changelog
 
+## [13.0.0](https://github.com/sergiorgiraldo/AdventOfCode2026/compare/v12.0.0...v13.0.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* AOC 2026 completed.
+
+### Features
+
+* AOC 2026 completed. ([0f23c20](https://github.com/sergiorgiraldo/AdventOfCode2026/commit/0f23c20b3d358248cd80d990bf33b4e41a94c210))
+
 ## [12.0.0](https://github.com/sergiorgiraldo/AdventOfCode2026/compare/v11.0.0...v12.0.0) (2026-12-12)
 
 ### ⚠ BREAKING CHANGES
