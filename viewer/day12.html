@@ -37,10 +37,11 @@
 <span># puzzle prompt: https://adventofcode.com/2026/day/12</span>
 <span></span>
 <span>import time</span>
-<span>from collections import deque, defaultdict</span>
+<span>from collections import defaultdict, deque</span>
 <span>from heapq import heappop, heappush</span>
 <span></span>
 <span>from ..base.advent import *</span>
+<span></span>
 <span></span>
 <span>class Solution(InputAsLinesSolution):</span>
 <span>    _year = 2026</span>
@@ -72,7 +73,7 @@
 <span>                next(lines) for _ in range(len(first_row) - 1)</span>
 <span>            ]</span>
 <span></span>
-<span>        room_width = len(mundane_grids['T'])</span>
+<span>        room_width = len(mundane_grids["T"])</span>
 <span>        room_summaries = {</span>
 <span>            room_name: self.MundaneMode(grid)</span>
 <span>            for room_name, grid in mundane_grids.items()</span>
@@ -83,7 +84,7 @@
 <span>                room_name: self.RecursiveMode(template, room_summaries, room_width)</span>
 <span>                for room_name, template in recursive_templates.items()</span>
 <span>            }</span>
-<span>            room_width *= len(recursive_templates['T'])</span>
+<span>            room_width *= len(recursive_templates["T"])</span>
 <span></span>
 <span>        return room_summaries</span>
 <span></span>
@@ -95,10 +96,14 @@
 <span></span>
 <span>        for offset in range(grid_size):</span>
 <span>            for side, position in enumerate(</span>
-<span>                ((0, offset), (offset, grid_size - 1),</span>
-<span>                (grid_size - 1, offset), (offset, 0))</span>
+<span>                (</span>
+<span>                    (0, offset),</span>
+<span>                    (offset, grid_size - 1),</span>
+<span>                    (grid_size - 1, offset),</span>
+<span>                    (offset, 0),</span>
+<span>                )</span>
 <span>            ):</span>
-<span>                if grid[position[0]][position[1]] == '.':</span>
+<span>                if grid[position[0]][position[1]] == ".":</span>
 <span>                    doorways[side, offset] = position</span>
 <span></span>
 <span>        shortest_paths = {}</span>
@@ -113,9 +118,12 @@
 <span>                for row_step, col_step in self.DIRECTIONS:</span>
 <span>                    next_row, next_col = row + row_step, col + col_step</span>
 <span></span>
-<span>                    if (0 <= next_row < grid_size and 0 <= next_col < grid_size</span>
-<span>                            and grid[next_row][next_col] == '.'</span>
-<span>                            and (next_row, next_col) not in distances):</span>
+<span>                    if (</span>
+<span>                        0 <= next_row < grid_size</span>
+<span>                        and 0 <= next_col < grid_size</span>
+<span>                        and grid[next_row][next_col] == "."</span>
+<span>                        and (next_row, next_col) not in distances</span>
+<span>                    ):</span>
 <span>                        distances[next_row, next_col] = distances[row, col] + 1</span>
 <span>                        queue.append((next_row, next_col))</span>
 <span></span>
@@ -137,7 +145,9 @@
 <span></span>
 <span>        for row, template_row in enumerate(template):</span>
 <span>            for col, room_name in enumerate(template_row):</span>
-<span>                for (first_door, second_door), cost in room_summaries[room_name].items():</span>
+<span>                for (first_door, second_door), cost in room_summaries[</span>
+<span>                    room_name</span>
+<span>                ].items():</span>
 <span>                    connect((row, col, *first_door), (row, col, *second_door), cost)</span>
 <span></span>
 <span>        external_doorways = {}</span>
@@ -145,8 +155,9 @@
 <span>        for node in graph:</span>
 <span>            row, col, side, offset = node</span>
 <span></span>
-<span>            if (row == 0, col == template_size - 1,</span>
-<span>                    row == template_size - 1, col == 0)[side]:</span>
+<span>            if (row == 0, col == template_size - 1, row == template_size - 1, col == 0)[</span>
+<span>                side</span>
+<span>            ]:</span>
 <span>                child_index = col if side in (self.NORTH, self.SOUTH) else row</span>
 <span>                external_doorways[node] = (side, child_index * room_width + offset)</span>
 <span></span>
@@ -169,13 +180,18 @@
 <span>                if distance != distances[current_node]:</span>
 <span>                    continue</span>
 <span></span>
-<span>                if current_node in external_doorways and start_door < external_doorways[current_node]:</span>
-<span>                    shortest_paths[start_door, external_doorways[current_node]] = distance</span>
+<span>                if (</span>
+<span>                    current_node in external_doorways</span>
+<span>                    and start_door < external_doorways[current_node]</span>
+<span>                ):</span>
+<span>                    shortest_paths[start_door, external_doorways[current_node]] = (</span>
+<span>                        distance</span>
+<span>                    )</span>
 <span></span>
 <span>                for neighbor, cost in graph[current_node]:</span>
 <span>                    new_distance = distance + cost</span>
 <span></span>
-<span>                    if new_distance < distances.get(neighbor, float('inf')):</span>
+<span>                    if new_distance < distances.get(neighbor, float("inf")):</span>
 <span>                        distances[neighbor] = new_distance</span>
 <span>                        heappush(priority_queue, (new_distance, neighbor))</span>
 <span></span>
@@ -189,7 +205,7 @@
 <span></span>
 <span>        return min(</span>
 <span>            distance</span>
-<span>            for (start_door, end_door), distance in room_summaries['T'].items()</span>
+<span>            for (start_door, end_door), distance in room_summaries["T"].items()</span>
 <span>            if {start_door[0], end_door[0]} == {self.WEST, self.EAST}</span>
 <span>        )</span>
 <span></span>
@@ -202,7 +218,7 @@
 <span>        start_time = time.time()</span>
 <span></span>
 <span>        result = self.pt1(self.input)</span>
-<span>        </span>
+<span></span>
 <span>        end_time = time.time()</span>
 <span></span>
 <span>        self.solve("1", result, (end_time - start_time))</span>
@@ -211,13 +227,13 @@
 <span>        start_time = time.time()</span>
 <span></span>
 <span>        result = self.pt2(self.input)</span>
-<span>        </span>
+<span></span>
 <span>        end_time = time.time()</span>
 <span></span>
 <span>        self.solve("2", result, (end_time - start_time))</span>
 <span></span>
 <span></span>
-<span>if __name__ == '__main__':</span>
+<span>if __name__ == "__main__":</span>
 <span>    solution = Solution()</span>
 <span></span>
 <span>    solution.part_1()</span>

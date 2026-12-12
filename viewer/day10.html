@@ -37,35 +37,36 @@
 <span># puzzle prompt: https://adventofcode.com/2026/day/10</span>
 <span></span>
 <span>import time</span>
-<span>from collections import defaultdict </span>
+<span>from collections import defaultdict</span>
 <span></span>
 <span>from ..base.advent import *</span>
+<span></span>
 <span></span>
 <span>class Solution(InputAsBlockSolution):</span>
 <span>    _year = 2026</span>
 <span>    _day = 10</span>
-<span>    </span>
+<span></span>
 <span>    _is_debugging = False</span>
 <span></span>
-<span>    # this puzzles work nicely with complex numbers</span>
-<span>    def Parse(self, input):        </span>
+<span>    # this puzzle works nicely with complex numbers</span>
+<span>    def Parse(self, input):</span>
 <span>        labyrinths = []</span>
 <span></span>
 <span>        for block in input:</span>
 <span>            labyrinth = {</span>
-<span>                row + column*1j: char</span>
+<span>                row + column * 1j: char</span>
 <span>                for row, line in enumerate(block)</span>
 <span>                for column, char in enumerate(line)</span>
 <span>                if char != "#"</span>
 <span>            }</span>
 <span></span>
-<span>            directions = [</span>
-<span>                {</span>
-<span>                    point: point + direction if point + direction in labyrinth else point</span>
+<span>            directions = {</span>
+<span>                name: {</span>
+<span>                    point: (point + delta if point + delta in labyrinth else point)</span>
 <span>                    for point in labyrinth</span>
 <span>                }</span>
-<span>                for direction in (-1, 1, -1j, 1j)</span>
-<span>            ]</span>
+<span>                for name, delta in {"R": 1j, "L": -1j, "U": -1, "D": 1}.items()</span>
+<span>            }</span>
 <span></span>
 <span>            labyrinths.append((labyrinth, directions))</span>
 <span></span>
@@ -77,7 +78,7 @@
 <span>        candidates = list(positions)</span>
 <span></span>
 <span>        for candidate in candidates:</span>
-<span>            for direction in directions:</span>
+<span>            for direction in directions.values():</span>
 <span>                if (new_position := direction[candidate]) not in positions:</span>
 <span>                    positions[new_position] = positions[candidate] + 1</span>
 <span>                    candidates.append(new_position)</span>
@@ -88,9 +89,10 @@
 <span>    def FindPath(self, start, directions, shelters):</span>
 <span>        estimated_cost = max(shelters[position] for position in start)</span>
 <span></span>
-<span>        best_cost = defaultdict(lambda: 10**9, {start: 0}) ## big enough</span>
-<span></span>
+<span>        best_cost = defaultdict(lambda: 10**9, {start: 0})</span>
 <span>        cost_buckets = defaultdict(list, {estimated_cost: [(0, start)]})</span>
+<span></span>
+<span>        previous = {}</span>
 <span></span>
 <span>        while True:</span>
 <span>            while not cost_buckets[estimated_cost]:</span>
@@ -98,34 +100,45 @@
 <span></span>
 <span>            path_cost, current_state = cost_buckets[estimated_cost].pop()</span>
 <span></span>
-<span>            if path_cost == best_cost[current_state]:</span>
-<span>                if estimated_cost == path_cost:</span>
-<span>                    return path_cost</span>
+<span>            if path_cost != best_cost[current_state]:</span>
+<span>                continue</span>
 <span></span>
-<span>                next_cost = path_cost + 1</span>
+<span>            if estimated_cost == path_cost:</span>
+<span>                path = []</span>
+<span>                state = current_state</span>
 <span></span>
-<span>                for direction in directions:</span>
-<span>                    next_state = tuple(direction[position] for position in current_state)</span>
+<span>                while state != start:</span>
+<span>                    state, move = previous[state]</span>
+<span>                    path.append(move)</span>
 <span></span>
-<span>                    if next_cost < best_cost[next_state]:</span>
-<span>                        best_cost[next_state] = next_cost</span>
+<span>                path.reverse()</span>
+<span>                return path_cost, "".join(path)</span>
 <span></span>
-<span>                        heuristic_cost = max(</span>
-<span>                            shelters[position] for position in next_state</span>
-<span>                        )</span>
+<span>            next_cost = path_cost + 1</span>
 <span></span>
-<span>                        total_cost = next_cost + heuristic_cost</span>
-<span>                        cost_buckets[total_cost].append((next_cost, next_state))</span>
+<span>            for move, direction in directions.items():</span>
+<span>                next_state = tuple(direction[position] for position in current_state)</span>
+<span></span>
+<span>                if next_cost < best_cost[next_state]:</span>
+<span>                    best_cost[next_state] = next_cost</span>
+<span>                    previous[next_state] = (current_state, move)</span>
+<span></span>
+<span>                    heuristic_cost = max(shelters[position] for position in next_state)</span>
+<span></span>
+<span>                    total_cost = next_cost + heuristic_cost</span>
+<span>                    cost_buckets[total_cost].append((next_cost, next_state))</span>
 <span></span>
 <span>    def MoveToShelter(self, input):</span>
 <span>        res = 1</span>
 <span></span>
 <span>        labyrinths = self.Parse(input)</span>
 <span></span>
-<span>        for labyrinth, directions in labyrinths:        </span>
-<span>            candidates = self.Traverse([point for point, char in labyrinth.items() if char == 'S'], directions)</span>
-<span>            </span>
-<span>            robots = tuple(point for point, char in labyrinth.items() if char == '@')</span>
+<span>        for labyrinth, directions in labyrinths:</span>
+<span>            candidates = self.Traverse(</span>
+<span>                [point for point, char in labyrinth.items() if char == "S"], directions</span>
+<span>            )</span>
+<span></span>
+<span>            robots = tuple(point for point, char in labyrinth.items() if char == "@")</span>
 <span></span>
 <span>            res *= sum(candidates[point] for point in robots)</span>
 <span></span>
@@ -136,15 +149,23 @@
 <span></span>
 <span>        labyrinths = self.Parse(input)</span>
 <span></span>
-<span>        for labyrinth, directions in labyrinths:        </span>
-<span>            candidates = self.Traverse([point for point, char in labyrinth.items() if char == 'S'], directions)</span>
-<span>            </span>
-<span>            robots = tuple(point for point, char in labyrinth.items() if char == '@')</span>
+<span>        for labyrinth, directions in labyrinths:</span>
+<span>            candidates = self.Traverse(</span>
+<span>                [point for point, char in labyrinth.items() if char == "S"], directions</span>
+<span>            )</span>
 <span></span>
-<span>            res *= self.FindPath(robots, directions, candidates)</span>
+<span>            robots = tuple(point for point, char in labyrinth.items() if char == "@")</span>
+<span></span>
+<span>            cost, path = self.FindPath(robots, directions, candidates)</span>
+<span></span>
+<span>            self.debug(</span>
+<span>                f"Path Mine: {path}"</span>
+<span>            )  # Enable debug to compare my optimal path with path from AOC</span>
+<span></span>
+<span>            res *= cost</span>
 <span></span>
 <span>        return res</span>
-<span>        </span>
+<span></span>
 <span>    def pt1(self, input):</span>
 <span>        self.debug(input)</span>
 <span></span>
@@ -154,7 +175,7 @@
 <span>        self.debug(input)</span>
 <span></span>
 <span>        return self.UseBroadcasting(input)</span>
-<span>        </span>
+<span></span>
 <span>    def part_1(self):</span>
 <span>        start_time = time.time()</span>
 <span></span>
@@ -173,10 +194,12 @@
 <span></span>
 <span>        self.solve("2", res, (end_time - start_time))</span>
 <span></span>
-<span>if __name__ == '__main__':</span>
+<span></span>
+<span>if __name__ == "__main__":</span>
 <span>    solution = Solution()</span>
 <span></span>
 <span>    solution.part_1()</span>
-<span>    </span>
+<span></span>
 <span>    solution.part_2()</span>
+<span></span>
 </pre>

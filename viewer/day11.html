@@ -40,6 +40,7 @@
 <span></span>
 <span>from ..base.advent import *</span>
 <span></span>
+<span></span>
 <span>class Solution(InputAsLinesSolution):</span>
 <span>    _year = 2026</span>
 <span>    _day = 11</span>
@@ -60,7 +61,7 @@
 <span>        return software</span>
 <span></span>
 <span>    def GetPiLocation(self, input):</span>
-<span>        accumulator = 2026 #magic number from the puzzle</span>
+<span>        accumulator = 2026  # magic number from the puzzle</span>
 <span>        software = self.Parse(input)</span>
 <span></span>
 <span>        for is_addition, operand, operator, threshold in software:</span>
@@ -68,7 +69,9 @@
 <span>                operator == ">" and accumulator <= threshold</span>
 <span>            ):</span>
 <span>                continue</span>
-<span>            accumulator = (accumulator + operand if is_addition else operand - accumulator)</span>
+<span>            accumulator = (</span>
+<span>                accumulator + operand if is_addition else operand - accumulator</span>
+<span>            )</span>
 <span></span>
 <span>        return accumulator</span>
 <span></span>
@@ -82,12 +85,12 @@
 <span>                merged_intervals[-1] = (previous_lower, max(previous_upper, upper))</span>
 <span>            else:</span>
 <span>                merged_intervals.append((lower, upper))</span>
-<span>        </span>
+<span></span>
 <span>        return merged_intervals</span>
 <span></span>
-<span>    # I need to find all inputs that could produce 2026. Rather than trying arbitrary starting IDs, start with the interval [(2026, 2026)] </span>
+<span>    # I need to find all inputs that could produce 2026. Rather than trying arbitrary starting IDs, start with the interval [(2026, 2026)]</span>
 <span>    # and undo instructions from last to first.</span>
-<span>    # </span>
+<span>    #</span>
 <span>    # before reversing an instruction, ``possible_values`` is the union of all accumulator values immediately *after* that</span>
 <span>    # instruction from which the remaining program finishes at 2026.</span>
 <span>    # After reversing it, the intervals describe possible values immediately *before* the instruction.</span>
@@ -105,12 +108,14 @@
 <span>    # 105 gives predecessor 95 (executed) and 105 (skipped). Neither can be discarded.</span>
 <span>    # Merge overlapping or adjacent intervals after each instruction keeps the representation compact and prevents duplicate</span>
 <span>    # predecessors from being counted twice. Once all instructions have been reversed, each remaining integer is a valid starting location.</span>
-<span>    # The inclusive interval [a, b] contains b-a+1 such integers.   </span>
+<span>    # The inclusive interval [a, b] contains b-a+1 such integers.</span>
 <span>    def FindOtherLocations(self, input):</span>
-<span>        SEARCH_BOUND = 10**18 #just big (funny, I started with 10**9, it was good for day 10, and got no answer)</span>
+<span>        SEARCH_BOUND = (</span>
+<span>            10**18</span>
+<span>        )  # just big (funny, I started with 10**9, it was good for day 10, and got no answer)</span>
 <span></span>
 <span>        software = self.Parse(input)</span>
-<span>        possible_values = [(2026, 2026)] #magic number from the puzzle</span>
+<span>        possible_values = [(2026, 2026)]  # magic number from the puzzle</span>
 <span></span>
 <span>        for is_addition, operand, operator, threshold in reversed(software):</span>
 <span>            condition_lower = -SEARCH_BOUND</span>
@@ -156,7 +161,7 @@
 <span></span>
 <span>    def pt2(self, input):</span>
 <span>        self.debug(input)</span>
-<span>        </span>
+<span></span>
 <span>        return self.FindOtherLocations(input)</span>
 <span></span>
 <span>    def part_1(self):</span>
@@ -177,7 +182,8 @@
 <span></span>
 <span>        self.solve("2", res, (end_time - start_time))</span>
 <span></span>
-<span>if __name__ == '__main__':</span>
+<span></span>
+<span>if __name__ == "__main__":</span>
 <span>    solution = Solution()</span>
 <span></span>
 <span>    solution.part_1()</span>

@@ -37,23 +37,26 @@
 <span># puzzle prompt: https://adventofcode.com/2026/day/2</span>
 <span></span>
 <span>import time</span>
+<span>from collections import Counter</span>
+<span>from itertools import pairwise</span>
 <span></span>
 <span>from ..base.advent import *</span>
-<span>from itertools import pairwise</span>
-<span>from collections import Counter</span>
+<span></span>
 <span></span>
 <span>class Solution(InputAsStringSolution):</span>
 <span>    _year = 2026</span>
 <span>    _day = 2</span>
-<span>    </span>
+<span></span>
 <span>    _is_debugging = False</span>
 <span></span>
 <span>    WAYPOINTS = "roygbv"</span>
+<span>    STEPS = 6</span>
 <span></span>
 <span>    def GetDistance(self, curr, next):</span>
-<span>        steps = len(self.WAYPOINTS)</span>
-<span></span>
-<span>        return steps - (self.WAYPOINTS.index(curr) - self.WAYPOINTS.index(next)) % steps</span>
+<span>        return (</span>
+<span>            self.STEPS</span>
+<span>            - (self.WAYPOINTS.index(curr) - self.WAYPOINTS.index(next)) % self.STEPS</span>
+<span>        )</span>
 <span></span>
 <span>    def pt1(self, input):</span>
 <span>        self.debug(input)</span>
@@ -61,8 +64,8 @@
 <span>        start = "r"</span>
 <span></span>
 <span>        return sum(</span>
-<span>                self.GetDistance(curr, next)</span>
-<span>                for curr, next in pairwise(start + input))</span>
+<span>            self.GetDistance(curr, next) for curr, next in pairwise(start + input)</span>
+<span>        )</span>
 <span></span>
 <span>    def pt2(self, input):</span>
 <span>        self.debug(input)</span>
@@ -71,14 +74,17 @@
 <span>        curr = "r"</span>
 <span>        res = 0</span>
 <span></span>
+<span>        # at every point, use whichever color makes the robot travel the farthest from its current color.</span>
+<span>        # since the colors cycle on 6, once I am on a given color, i consume all of them and multiply count by 6</span>
 <span>        while counts:</span>
 <span>            if counts[curr]:</span>
-<span>                res += 6 * counts.pop(curr)</span>
+<span>                res += self.STEPS * counts.pop(curr)</span>
 <span>                continue</span>
 <span></span>
+<span>            # for each remaining color, finds the one with max distance from current color</span>
 <span>            optimal = max(</span>
 <span>                (color for color in self.WAYPOINTS if counts[color]),</span>
-<span>                key=lambda next: self.GetDistance(curr, next)</span>
+<span>                key=lambda next: self.GetDistance(curr, next),</span>
 <span>            )</span>
 <span></span>
 <span>            res += self.GetDistance(curr, optimal)</span>
@@ -108,10 +114,12 @@
 <span></span>
 <span>        self.solve("2", res, (end_time - start_time))</span>
 <span></span>
-<span>if __name__ == '__main__':</span>
+<span></span>
+<span>if __name__ == "__main__":</span>
 <span>    solution = Solution()</span>
 <span></span>
 <span>    solution.part_1()</span>
-<span>    </span>
+<span></span>
 <span>    solution.part_2()</span>
+<span></span>
 </pre>

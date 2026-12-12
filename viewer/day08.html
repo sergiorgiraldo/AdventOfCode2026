@@ -38,62 +38,63 @@
 <span></span>
 <span>import time</span>
 <span>from math import floor, isqrt</span>
+<span></span>
 <span>from ..base.advent import *</span>
+<span></span>
 <span></span>
 <span>class Solution(InputAsLinesSolution):</span>
 <span>    _year = 2026</span>
 <span>    _day = 8</span>
-<span>    </span>
+<span></span>
 <span>    _is_debugging = False</span>
 <span></span>
 <span>    def Parse(self, input):</span>
-<span>        seed = input[0].split(': ')[1].strip()</span>
-<span>        start = int(input[1].split(': ')[1]) </span>
-<span>        length = int(input[2].split(': ')[1])</span>
+<span>        seed = input[0].split(": ")[1].strip()</span>
+<span>        start = int(input[1].split(": ")[1])</span>
+<span>        length = int(input[2].split(": ")[1])</span>
 <span></span>
 <span>        return seed, start, length</span>
 <span></span>
-<span>    #brute-force works well here</span>
+<span>    # brute-force works well here</span>
 <span>    def GetEasyPassword(self, input):</span>
 <span>        seed, start, length = self.Parse(input)</span>
-<span>        start -= 1 #python uses 0-based indexing :)</span>
+<span>        start -= 1  # python uses 0-based indexing :)</span>
 <span>        password = seed</span>
 <span>        offset = 1</span>
 <span></span>
 <span>        while len(password) < start + length:</span>
-<span>            password += password[offset - 1:2 * offset - 1][::-1]</span>
+<span>            password += password[offset - 1 : 2 * offset - 1][::-1]</span>
 <span>            offset += 1</span>
 <span></span>
-<span>        return password[start:start + length]</span>
+<span>        return password[start : start + length]</span>
 <span></span>
-<span>    """ </span>
-<span>    The total number of appended characters after n steps is the triangular number:</span>
-<span></span>
-<span>        T(n) = n(n+1)/2</span>
-<span></span>
-<span>    For a target position i and seed length L, calculate its relative position beyond the seed:</span>
-<span></span>
-<span>        p = i - L</span>
-<span></span>
-<span>    The step that generated this character is the smallest integer n satisfying:</span>
-<span></span>
-<span>        T(n) >= p</span>
-<span></span>
-<span>    This gives the quadratic inequality gives:</span>
-<span></span>
-<span>        (n(n + 1))/2 >= p</span>
-<span></span>
-<span>    If n is large (it is!), we can approximate n(n + 1) ~ n^n</span>
-<span></span>
-<span>    so</span>
-<span>    n^n / 2 ~ p</span>
-<span>    n^n ~ 2p</span>
-<span>    n ~ sqrt(2p)</span>
-<span></span>
-<span>    I subtract 0.5 and 1 just to be conservative and I do the loop in findPattern, as I am using an approximation</span>
-<span></span>
-<span>    Then at step n, characters from positions [n, 2n-1] are copied in reverse order.</span>
-<span>    """</span>
+<span>    # In the first pass, the length increases 1; the second, increases by 3 (1+2); the third, increases by 6 (1+2+3)</span>
+<span>    # and so on, this is the trinagular number:1,3,6,10,15, .... (from day 7, 2021)</span>
+<span>    #</span>
+<span>    # The total number of appended characters after n steps is the triangular number:</span>
+<span>    #</span>
+<span>    #  T(n) = (n(n+1))/2</span>
+<span>    #</span>
+<span>    # For a target position i and seed length L, calculate its relative position beyond the seed:</span>
+<span>    #</span>
+<span>    #  p = i - L</span>
+<span>    #</span>
+<span>    # The step that generates this character is the smallest integer n satisfying:</span>
+<span>    #</span>
+<span>    #  T(n) >= p</span>
+<span>    #</span>
+<span>    # This gives the quadratic inequality:</span>
+<span>    #</span>
+<span>    #  (n(n + 1))/2 >= p</span>
+<span>    #</span>
+<span>    # If n is large (it is!), we can approximate n(n + 1) ~ n^n, so:</span>
+<span>    #  n^n / 2 ~ p</span>
+<span>    #  n^n ~ 2p</span>
+<span>    #  n ~ sqrt(2p)</span>
+<span>    #</span>
+<span>    # I subtract 1 just to be conservative and I do the loop in FindPosition, as I am using an approximation</span>
+<span>    #</span>
+<span>    # Then at step n, characters from positions [n, 2n-1] are copied in reverse order.</span>
 <span>    def GetHardPassword(self, input):</span>
 <span>        seed, start, length = self.Parse(input)</span>
 <span>        length_seed = len(seed)</span>
@@ -101,25 +102,43 @@
 <span></span>
 <span>        password = ""</span>
 <span></span>
-<span>        for i in range(start, start + length):</span>
-<span>            j = i</span>
-<span>            while j > length_seed:</span>
-<span>                j = self.FindPattern(j, length_seed)</span>
-<span>            password += seed[j-1]</span>
+<span>        for curr in range(start, start + length):</span>
+<span>            position = curr</span>
+<span>            while position > length_seed:</span>
+<span>                position = self.FindPosition(position, length_seed)</span>
+<span>            password += seed[position - 1]  # python uses 0-based indexing :)</span>
 <span></span>
 <span>        return password</span>
 <span></span>
-<span>    def FindPattern(self, i, length_seed):</span>
-<span>        offset = i - length_seed</span>
-<span>        n = floor(isqrt(offset * 2) - 0.5) - 1 </span>
+<span>    # based on the triangular number, I identify the step where the block was generated.</span>
+<span>    # then return the character's source position within the reversed block.</span>
+<span>    #</span>
+<span>    # e.g</span>
+<span>    # take seed ABCDE</span>
+<span>    # step 0 - ABCDE/ 1 - ABCDEA/2 - ABCDEABA/3 - ABCDEABAEDC</span>
+<span>    # suppose I want char at pos 10, then the offset beyond the seed it is at 10 - 5 = 5</span>
+<span>    # triangular number for it is 6 (n = 3), it tells the 10th character was generated on step 3.</span>
+<span>    # step 3 copies from positions 3,4,5.</span>
+<span>    # so I sum the length original (seed) + added length (triangle). from it I subtract the position to know which is the character</span>
+<span>    # then I add the step, because n is the first original position copied during step n.</span>
+<span>    # 6 + 5 - 10 + 3 = 4 (D in pos 4 ABCDE)(D in pos 10 ABCDEABAEDC)</span>
+<span>    #</span>
+<span>    # return triangle + len_seed - position + n</span>
+<span>    # return n + triangle - position + len_seed</span>
+<span>    # return n + triangle - (position - len_seed)</span>
+<span>    # return n + triangle - offset</span>
+<span>    def FindPosition(self, position, length_seed):</span>
+<span>        offset = position - length_seed</span>
 <span></span>
-<span>        while n * (n+1) // 2 < offset:</span>
+<span>        n = floor(isqrt(offset * 2)) - 1  # estimate</span>
+<span></span>
+<span>        while n * (n + 1) // 2 < offset:  # find exact</span>
 <span>            n += 1</span>
 <span></span>
-<span>        triangle_number = n * (n+1) // 2</span>
+<span>        triangle_number = n * (n + 1) // 2</span>
 <span></span>
-<span>        return n + (triangle_number - offset)</span>
-<span>        </span>
+<span>        return n + triangle_number - offset</span>
+<span></span>
 <span>    def pt1(self, input):</span>
 <span>        self.debug(input)</span>
 <span></span>
@@ -127,9 +146,9 @@
 <span></span>
 <span>    def pt2(self, input):</span>
 <span>        self.debug(input)</span>
-<span>        </span>
+<span></span>
 <span>        return self.GetHardPassword(input)</span>
-<span>        </span>
+<span></span>
 <span>    def part_1(self):</span>
 <span>        start_time = time.time()</span>
 <span></span>
@@ -148,10 +167,12 @@
 <span></span>
 <span>        self.solve("2", res, (end_time - start_time))</span>
 <span></span>
-<span>if __name__ == '__main__':</span>
+<span></span>
+<span>if __name__ == "__main__":</span>
 <span>    solution = Solution()</span>
 <span></span>
 <span>    solution.part_1()</span>
-<span>    </span>
+<span></span>
 <span>    solution.part_2()</span>
+<span></span>
 </pre>
