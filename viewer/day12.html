@@ -1,0 +1,227 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Day</button>
+<button onclick="navigateTo('next')">Next Day</button>
+</div>
+<h1>Day 12</h1>
+<pre>
+<span># puzzle prompt: https://adventofcode.com/2026/day/12</span>
+<span></span>
+<span>import time</span>
+<span>from collections import deque, defaultdict</span>
+<span>from heapq import heappop, heappush</span>
+<span></span>
+<span>from ..base.advent import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2026</span>
+<span>    _day = 12</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    NORTH, EAST, SOUTH, WEST = range(4)</span>
+<span>    DIRECTIONS = [(-1, 0), (0, 1), (1, 0), (0, -1)]</span>
+<span></span>
+<span>    # Parse the room definitions and build shortest-path summaries bottom-up.</span>
+<span>    # Nine contractions represent the initial recursive template, eight further recursive expansions, and the final mundane deployment.</span>
+<span>    def Parse(self, input):</span>
+<span>        lines = iter(line.strip() for line in input if line.strip())</span>
+<span></span>
+<span>        recursive_templates = {}</span>
+<span>        mundane_grids = {}</span>
+<span></span>
+<span>        for header in lines:</span>
+<span>            room_name = header.split('"')[1]</span>
+<span></span>
+<span>            first_row = next(lines)</span>
+<span>            recursive_templates[room_name] = [first_row] + [</span>
+<span>                next(lines) for _ in range(len(first_row) - 1)</span>
+<span>            ]</span>
+<span></span>
+<span>            first_row = next(lines)</span>
+<span>            mundane_grids[room_name] = [first_row] + [</span>
+<span>                next(lines) for _ in range(len(first_row) - 1)</span>
+<span>            ]</span>
+<span></span>
+<span>        room_width = len(mundane_grids['T'])</span>
+<span>        room_summaries = {</span>
+<span>            room_name: self.MundaneMode(grid)</span>
+<span>            for room_name, grid in mundane_grids.items()</span>
+<span>        }</span>
+<span></span>
+<span>        for _ in range(9):</span>
+<span>            room_summaries = {</span>
+<span>                room_name: self.RecursiveMode(template, room_summaries, room_width)</span>
+<span>                for room_name, template in recursive_templates.items()</span>
+<span>            }</span>
+<span>            room_width *= len(recursive_templates['T'])</span>
+<span></span>
+<span>        return room_summaries</span>
+<span></span>
+<span>    # Summarize a mundane room by running BFS from each boundary doorway.</span>
+<span>    # Return shortest distances between reachable pairs of boundary doorways, identified by (side, offset) coordinates.</span>
+<span>    def MundaneMode(self, grid):</span>
+<span>        grid_size = len(grid)</span>
+<span>        doorways = {}</span>
+<span></span>
+<span>        for offset in range(grid_size):</span>
+<span>            for side, position in enumerate(</span>
+<span>                ((0, offset), (offset, grid_size - 1),</span>
+<span>                (grid_size - 1, offset), (offset, 0))</span>
+<span>            ):</span>
+<span>                if grid[position[0]][position[1]] == '.':</span>
+<span>                    doorways[side, offset] = position</span>
+<span></span>
+<span>        shortest_paths = {}</span>
+<span></span>
+<span>        for start_door, start_position in doorways.items():</span>
+<span>            distances = {start_position: 0}</span>
+<span>            queue = deque([start_position])</span>
+<span></span>
+<span>            while queue:</span>
+<span>                row, col = queue.popleft()</span>
+<span></span>
+<span>                for row_step, col_step in self.DIRECTIONS:</span>
+<span>                    next_row, next_col = row + row_step, col + col_step</span>
+<span></span>
+<span>                    if (0 <= next_row < grid_size and 0 <= next_col < grid_size</span>
+<span>                            and grid[next_row][next_col] == '.'</span>
+<span>                            and (next_row, next_col) not in distances):</span>
+<span>                        distances[next_row, next_col] = distances[row, col] + 1</span>
+<span>                        queue.append((next_row, next_col))</span>
+<span></span>
+<span>            for end_door, end_position in doorways.items():</span>
+<span>                if start_door < end_door and end_position in distances:</span>
+<span>                    shortest_paths[start_door, end_door] = distances[end_position]</span>
+<span></span>
+<span>        return shortest_paths</span>
+<span></span>
+<span>    # Contract a recursive room template into a boundary-to-boundary summary.</span>
+<span>    # Build a weighted graph from child summaries, connect adjacent doorways with unit-cost edges, then use Dijkstra from each external doorway.</span>
+<span>    def RecursiveMode(self, template, room_summaries, room_width):</span>
+<span>        template_size = len(template)</span>
+<span>        graph = defaultdict(list)</span>
+<span></span>
+<span>        def connect(first_node, second_node, cost):</span>
+<span>            graph[first_node].append((second_node, cost))</span>
+<span>            graph[second_node].append((first_node, cost))</span>
+<span></span>
+<span>        for row, template_row in enumerate(template):</span>
+<span>            for col, room_name in enumerate(template_row):</span>
+<span>                for (first_door, second_door), cost in room_summaries[room_name].items():</span>
+<span>                    connect((row, col, *first_door), (row, col, *second_door), cost)</span>
+<span></span>
+<span>        external_doorways = {}</span>
+<span></span>
+<span>        for node in graph:</span>
+<span>            row, col, side, offset = node</span>
+<span></span>
+<span>            if (row == 0, col == template_size - 1,</span>
+<span>                    row == template_size - 1, col == 0)[side]:</span>
+<span>                child_index = col if side in (self.NORTH, self.SOUTH) else row</span>
+<span>                external_doorways[node] = (side, child_index * room_width + offset)</span>
+<span></span>
+<span>            if side in (self.EAST, self.SOUTH):</span>
+<span>                row_step, col_step = self.DIRECTIONS[side]</span>
+<span>                neighbor = (row + row_step, col + col_step, (side + 2) % 4, offset)</span>
+<span></span>
+<span>                if neighbor in graph:</span>
+<span>                    connect(node, neighbor, 1)</span>
+<span></span>
+<span>        shortest_paths = {}</span>
+<span></span>
+<span>        for start_node, start_door in external_doorways.items():</span>
+<span>            distances = {start_node: 0}</span>
+<span>            priority_queue = [(0, start_node)]</span>
+<span></span>
+<span>            while priority_queue:</span>
+<span>                distance, current_node = heappop(priority_queue)</span>
+<span></span>
+<span>                if distance != distances[current_node]:</span>
+<span>                    continue</span>
+<span></span>
+<span>                if current_node in external_doorways and start_door < external_doorways[current_node]:</span>
+<span>                    shortest_paths[start_door, external_doorways[current_node]] = distance</span>
+<span></span>
+<span>                for neighbor, cost in graph[current_node]:</span>
+<span>                    new_distance = distance + cost</span>
+<span></span>
+<span>                    if new_distance < distances.get(neighbor, float('inf')):</span>
+<span>                        distances[neighbor] = new_distance</span>
+<span>                        heappush(priority_queue, (new_distance, neighbor))</span>
+<span></span>
+<span>        return shortest_paths</span>
+<span></span>
+<span>    # Return the shortest west-to-east route through the fully expanded T room.</span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        room_summaries = self.Parse(input)</span>
+<span></span>
+<span>        return min(</span>
+<span>            distance</span>
+<span>            for (start_door, end_door), distance in room_summaries['T'].items()</span>
+<span>            if {start_door[0], end_door[0]} == {self.WEST, self.EAST}</span>
+<span>        )</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return "NO PART2 IN DAY 12"</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        result = self.pt1(self.input)</span>
+<span>        </span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", result, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        result = self.pt2(self.input)</span>
+<span>        </span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", result, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == '__main__':</span>
+<span>    solution = Solution()</span>
+<span></span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution.part_2()</span>
+<span></span>
+</pre>
