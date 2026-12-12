@@ -29,7 +29,7 @@ class Solution(InputAsBlockSolution):
                     point: (point + delta if point + delta in labyrinth else point)
                     for point in labyrinth
                 }
-                for move, delta in {"R": 1j, "L": -1j, "U": -1, "D": 1}.items()
+                for name, delta in {"R": 1j, "L": -1j, "U": -1, "D": 1}.items()
             }
 
             labyrinths.append((labyrinth, directions))

@@ -37,16 +37,18 @@
 <span># puzzle prompt: https://adventofcode.com/2026/day/6</span>
 <span></span>
 <span>import time</span>
-<span>import networkx as nx</span>
-<span>import matplotlib.pyplot as plt</span>
 <span>from collections import defaultdict, deque</span>
 <span>from math import isqrt</span>
+<span></span>
+<span>import networkx as nx</span>
+<span></span>
 <span>from ..base.advent import *</span>
+<span></span>
 <span></span>
 <span>class Solution(InputAsLinesSolution):</span>
 <span>    _year = 2026</span>
 <span>    _day = 6</span>
-<span>    </span>
+<span></span>
 <span>    _is_debugging = False</span>
 <span></span>
 <span>    def Parse(self, input):</span>
@@ -58,7 +60,7 @@
 <span></span>
 <span>        return grid</span>
 <span></span>
-<span>    #part1 is straightforward with networkx</span>
+<span>    # part1 is straightforward with networkx</span>
 <span>    def FindCenter(self, input):</span>
 <span>        grid = self.Parse(input)</span>
 <span></span>
@@ -80,8 +82,8 @@
 <span>    # y=d1−x</span>
 <span></span>
 <span>    # So two BFS traversals from adjacent corners are sufficient to reconstruct the entire grid, without manually following the wires.</span>
-<span>    # The Manhattan distances from these two corners allow you to calculate the relative coordinates of every node </span>
-<span>    # Try all eight possible orientations (four rotations, with and without reflection), translating each to align node 1 with its specified coordinates. </span>
+<span>    # The Manhattan distances from these two corners allow you to calculate the relative coordinates of every node</span>
+<span>    # Try all eight possible orientations (four rotations, with and without reflection), translating each to align node 1 with its specified coordinates.</span>
 <span>    # Once nodes 2 and 3 also match their specified coordinates, apply the same transformation to node 2026.</span>
 <span></span>
 <span>    def Traverse(self, start_node, graph):</span>
@@ -98,7 +100,7 @@
 <span></span>
 <span>        return distances</span>
 <span></span>
-<span>    def FindOrientation(self, puzzle_input):</span>
+<span>    def FindOrientation(self, puzzle_input, anchors, target):</span>
 <span>        graph = defaultdict(set)</span>
 <span></span>
 <span>        # Build an undirected graph of connected lights.</span>
@@ -113,26 +115,20 @@
 <span>        grid_width = grid_size - 1</span>
 <span></span>
 <span>        # Corner lights have exactly two connections.</span>
-<span>        corners = [</span>
-<span>            light_id for light_id in graph</span>
-<span>            if len(graph[light_id]) == 2</span>
-<span>        ]</span>
+<span>        corners = [light_id for light_id in graph if len(graph[light_id]) == 2]</span>
 <span></span>
-<span>        # magic numbers  from the puzzle.</span>
-<span>        anchor_positions = {</span>
-<span>            1: (47, 30),</span>
-<span>            2: (29, 59),</span>
-<span>            3: (56, 35),</span>
-<span>        }</span>
-<span>        target_light = 2026</span>
+<span>        # Use the actual puzzle anchors and target, unit test has different values</span>
+<span>        if anchors is None:</span>
+<span>            anchors = {1: (47, 30), 2: (29, 59), 3: (56, 35)}</span>
+<span>        if target is None:</span>
+<span>            target = 2026</span>
 <span></span>
 <span>        # Choose two adjacent corners to establish local coordinates.</span>
 <span>        first_corner = corners[0]</span>
 <span>        distances_from_first = self.Traverse(first_corner, graph)</span>
 <span></span>
 <span>        second_corner = next(</span>
-<span>            corner for corner in corners</span>
-<span>            if distances_from_first[corner] == grid_width</span>
+<span>            corner for corner in corners if distances_from_first[corner] == grid_width</span>
 <span>        )</span>
 <span>        distances_from_second = self.Traverse(second_corner, graph)</span>
 <span></span>
@@ -150,33 +146,34 @@
 <span></span>
 <span>        # Four rotations and four reflections of the square grid.</span>
 <span>        orientations = [</span>
-<span>            lambda x, y: ( x,  y),</span>
-<span>            lambda x, y: (-y,  x),</span>
+<span>            lambda x, y: (x, y),</span>
+<span>            lambda x, y: (-y, x),</span>
 <span>            lambda x, y: (-x, -y),</span>
-<span>            lambda x, y: ( y, -x),</span>
-<span>            lambda x, y: (-x,  y),</span>
+<span>            lambda x, y: (y, -x),</span>
+<span>            lambda x, y: (-x, y),</span>
 <span>            lambda x, y: (-y, -x),</span>
-<span>            lambda x, y: ( x, -y),</span>
-<span>            lambda x, y: ( y,  x),</span>
+<span>            lambda x, y: (x, -y),</span>
+<span>            lambda x, y: (y, x),</span>
 <span>        ]</span>
 <span></span>
 <span>        for transform in orientations:</span>
 <span>            # Use light 1 to calculate the translation offset.</span>
 <span>            anchor_x, anchor_y = transform(*local_coordinates[1])</span>
 <span></span>
-<span>            offset_x = anchor_positions[1][0] - anchor_x</span>
-<span>            offset_y = anchor_positions[1][1] - anchor_y</span>
+<span>            offset_x = anchors[1][0] - anchor_x</span>
+<span>            offset_y = anchors[1][1] - anchor_y</span>
 <span></span>
 <span>            # Verify that all three anchor lights match.</span>
 <span>            if all(</span>
 <span>                (</span>
 <span>                    transform(*local_coordinates[light_id])[0] + offset_x,</span>
 <span>                    transform(*local_coordinates[light_id])[1] + offset_y,</span>
-<span>                ) == expected_position</span>
-<span>                for light_id, expected_position in anchor_positions.items()</span>
+<span>                )</span>
+<span>                == expected_position</span>
+<span>                for light_id, expected_position in anchors.items()</span>
 <span>            ):</span>
 <span>                # Apply the matching orientation to light 2026.</span>
-<span>                target_x, target_y = transform(*local_coordinates[target_light])</span>
+<span>                target_x, target_y = transform(*local_coordinates[target])</span>
 <span></span>
 <span>                return f"{target_x + offset_x},{target_y + offset_y}"</span>
 <span></span>
@@ -187,11 +184,11 @@
 <span></span>
 <span>        return self.FindCenter(input)</span>
 <span></span>
-<span>    def pt2(self, input):</span>
+<span>    def pt2(self, input, anchors=None, target=None):</span>
 <span>        self.debug(input)</span>
 <span></span>
-<span>        return self.FindOrientation(self.input)</span>
-<span>        </span>
+<span>        return self.FindOrientation(input, anchors, target)</span>
+<span></span>
 <span>    def part_1(self):</span>
 <span>        start_time = time.time()</span>
 <span></span>
@@ -210,10 +207,12 @@
 <span></span>
 <span>        self.solve("2", res, (end_time - start_time))</span>
 <span></span>
-<span>if __name__ == '__main__':</span>
+<span></span>
+<span>if __name__ == "__main__":</span>
 <span>    solution = Solution()</span>
 <span></span>
 <span>    solution.part_1()</span>
-<span>    </span>
+<span></span>
 <span>    solution.part_2()</span>
+<span></span>
 </pre>
