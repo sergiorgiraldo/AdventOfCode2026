@@ -73,6 +73,11 @@
 <span>                next(lines) for _ in range(len(first_row) - 1)</span>
 <span>            ]</span>
 <span></span>
+<span>        return recursive_templates, mundane_grids</span>
+<span></span>
+<span>    def BuildSummaries(self, input):</span>
+<span>        recursive_templates, mundane_grids = self.Parse(input)</span>
+<span></span>
 <span>        room_width = len(mundane_grids["T"])</span>
 <span>        room_summaries = {</span>
 <span>            room_name: self.MundaneMode(grid)</span>
@@ -87,9 +92,25 @@
 <span>            room_width *= len(recursive_templates["T"])</span>
 <span></span>
 <span>        return room_summaries</span>
+<span>    </span>
+<span># In MundaneMode(), I use BFS to calculate shortest distances between boundary doorways.</span>
+<span># In RecursiveMode(), I represent entire rooms as weighted connections between doorways and then use Dijkstra to generate new shortest-path summaries.</span>
+<span># I repeat this contraction nine times, avoiding the need to explicitly construct the expanded labyrinth.</span>
+<span># </span>
+<span>#     Original room                 Weighted summary</span>
+<span>#            N                               N</span>
+<span>#            |                              /|\</span>
+<span>#      ######.######                       / | \</span>
+<span>#      #.....#.....#                      /  |  \</span>
+<span>#      #.###.#.###.#                     /   |   \</span>
+<span>#  W --.............-- E     ---->      W----+----E</span>
+<span>#      #.###.#.###.#                     \   |   /</span>
+<span>#      #.....#.....#                      \  |  /</span>
+<span>#      ######.######                       \ | /</span>
+<span>#            |                              \|/</span>
+<span>#            S                               S</span>
+<span># Each edge represents the shortest traversable distance between two ddorways ( I am interested in the W-E path)</span>
 <span></span>
-<span>    # Summarize a mundane room by running BFS from each boundary doorway.</span>
-<span>    # Return shortest distances between reachable pairs of boundary doorways, identified by (side, offset) coordinates.</span>
 <span>    def MundaneMode(self, grid):</span>
 <span>        grid_size = len(grid)</span>
 <span>        doorways = {}</span>
@@ -133,8 +154,6 @@
 <span></span>
 <span>        return shortest_paths</span>
 <span></span>
-<span>    # Contract a recursive room template into a boundary-to-boundary summary.</span>
-<span>    # Build a weighted graph from child summaries, connect adjacent doorways with unit-cost edges, then use Dijkstra from each external doorway.</span>
 <span>    def RecursiveMode(self, template, room_summaries, room_width):</span>
 <span>        template_size = len(template)</span>
 <span>        graph = defaultdict(list)</span>
@@ -201,7 +220,7 @@
 <span>    def pt1(self, input):</span>
 <span>        self.debug(input)</span>
 <span></span>
-<span>        room_summaries = self.Parse(input)</span>
+<span>        room_summaries = self.BuildSummaries(input)</span>
 <span></span>
 <span>        return min(</span>
 <span>            distance</span>
