@@ -37,6 +37,11 @@ class Solution(InputAsLinesSolution):
                 next(lines) for _ in range(len(first_row) - 1)
             ]
 
+        return recursive_templates, mundane_grids
+
+    def BuildSummaries(self, input):
+        recursive_templates, mundane_grids = self.Parse(input)
+
         room_width = len(mundane_grids["T"])
         room_summaries = {
             room_name: self.MundaneMode(grid)
@@ -51,9 +56,25 @@ class Solution(InputAsLinesSolution):
             room_width *= len(recursive_templates["T"])
 
         return room_summaries
+    
+# In MundaneMode(), I use BFS to calculate shortest distances between boundary doorways.
+# In RecursiveMode(), I represent entire rooms as weighted connections between doorways and then use Dijkstra to generate new shortest-path summaries.
+# I repeat this contraction nine times, avoiding the need to explicitly construct the expanded labyrinth.
+# 
+#     Original room                 Weighted summary
+#            N                               N
+#            |                              /|\
+#      ######.######                       / | \
+#      #.....#.....#                      /  |  \
+#      #.###.#.###.#                     /   |   \
+#  W --.............-- E     ---->      W----+----E
+#      #.###.#.###.#                     \   |   /
+#      #.....#.....#                      \  |  /
+#      ######.######                       \ | /
+#            |                              \|/
+#            S                               S
+# Each edge represents the shortest traversable distance between two ddorways ( I am interested in the W-E path)
 
-    # Summarize a mundane room by running BFS from each boundary doorway.
-    # Return shortest distances between reachable pairs of boundary doorways, identified by (side, offset) coordinates.
     def MundaneMode(self, grid):
         grid_size = len(grid)
         doorways = {}
@@ -97,8 +118,6 @@ class Solution(InputAsLinesSolution):
 
         return shortest_paths
 
-    # Contract a recursive room template into a boundary-to-boundary summary.
-    # Build a weighted graph from child summaries, connect adjacent doorways with unit-cost edges, then use Dijkstra from each external doorway.
     def RecursiveMode(self, template, room_summaries, room_width):
         template_size = len(template)
         graph = defaultdict(list)
@@ -165,7 +184,7 @@ class Solution(InputAsLinesSolution):
     def pt1(self, input):
         self.debug(input)
 
-        room_summaries = self.Parse(input)
+        room_summaries = self.BuildSummaries(input)
 
         return min(
             distance
